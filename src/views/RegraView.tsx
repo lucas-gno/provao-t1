@@ -26,7 +26,7 @@ export function RegraView() {
   ]
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 pb-20 md:pb-12">
+    <div className="w-full max-w-7xl mx-auto space-y-6 pb-20 md:pb-12">
       {/* Header Banner */}
       <div className="bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sea/10 text-sea">
@@ -34,14 +34,14 @@ export function RegraView() {
           <span>Metodologia e Regras</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
-          A Regra da Lotação Explicada
+          A Regra
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-          Como a AESP e a COGEP organizaram a classificação para a escolha de vagas da Turma 1. Metodologia transparente, sem meias-verdades e comprovada matematicamente pelos dados.
+          Como funcionou a classificação para a escolha de vagas da Turma 1: o que sabemos de fato, o mistério dos critérios não publicados pela AESP/COGEP e a fórmula que criamos para aproximar os dados.
         </p>
       </div>
 
-      {/* Transparency Disclaimer Banner (Moved here) */}
+      {/* Transparency Disclaimer Banner */}
       <DisclaimerBanner />
 
       {/* Discovery 1: Ponderação 15:1 */}
@@ -49,10 +49,10 @@ export function RegraView() {
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1">
             <span className="text-xs font-bold uppercase tracking-wider text-sea">
-              Pilar Matemático 1
+              Aproximação Matemática
             </span>
             <h2 className="text-lg font-bold text-ink">
-              1. A Ponderação Empírica 15:1 (Concurso + Provão / 15)
+              1. A Proporção 15:1 (Como chegamos a essa estimativa)
             </h2>
           </div>
           <div className="px-3 py-1 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-mono font-bold shrink-0">
@@ -61,27 +61,31 @@ export function RegraView() {
         </div>
 
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-          Muitos candidatos acreditaram que a nota final seria uma <strong>soma simples (1:1)</strong> da Nota do Concurso com a Nota do Provão (ex: 100 + 95 = 195). Os dados provam que isso <strong>não ocorreu</strong>. Se tivesse sido soma simples, teríamos centenas de inversões que não existiram na prática.
+          A AESP e a COGEP <strong>nunca divulgaram publicamente a fórmula oficial</strong> utilizada para classificar os alunos da T1 na escolha de vagas. É muito provável que a academia tenha considerado outras notas e métricas internas não divulgadas (como notas de tiro, defesa pessoal, aproveitamento prático ou conceito de turma).
+        </p>
+
+        <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+          Para que a Turma 2 pudesse entender a dinâmica e não ficar no escuro, analisamos os 562 convocados da T1 com os únicos dados públicos disponíveis (nota do concurso e nota do provão). Descobrimos que uma ponderação na proporção de <strong>15 para 1</strong> (Concurso + Provão / 15) consegue reproduzir com <strong>99,64% de precisão</strong> a ordem final da lista oficial.
         </p>
 
         {/* Formula Box */}
         <div className="bg-slate-50 rounded-xl p-4 border border-slate-200 text-center space-y-1.5">
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-            Fórmula de Ajuste Empírico
+            Fórmula de Aproximação (Não-Oficial)
           </span>
           <div className="font-mono font-black text-xl text-ink">
-            Nota Final = Nota Concurso + (Nota Provão / 15.0)
+            Score Estimado = Nota Concurso + (Nota Provão / 15.0)
           </div>
           <p className="text-xs text-slate-500">
-            Isso atribui um peso de aproximadamente <strong>93.75% para o Concurso</strong> e <strong>6.25% para o Provão</strong>.
+            Criada por nós exclusivamente para simulação. Não representa uma fórmula oficial do Estado.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-600">
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
-            <p className="font-bold text-ink">O que isso significa na prática?</p>
+            <p className="font-bold text-ink">O que observamos nos dados?</p>
             <p>
-              O provão não desbancou quem tirou notas muito superiores no concurso. Tirar 100 no provão adiciona +6.67 pontos no score, o suficiente para avançar muitas posições entre candidatos que estavam embolados na mesma faixa.
+              O provão não virou a classificação do concurso do avesso: quem tinha notas bem superiores no concurso manteve a dianteira. A nota do provão serviu para movimentar posições entre candidatos com notas próximas no concurso.
             </p>
           </div>
 

@@ -32,7 +32,7 @@ export function FunilView() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 pb-20 md:pb-12">
+    <div className="w-full max-w-7xl mx-auto space-y-6 pb-20 md:pb-12">
       {/* Header Banner */}
       <div className="bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sea/10 text-sea">

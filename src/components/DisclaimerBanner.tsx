@@ -13,7 +13,7 @@ export function DisclaimerBanner() {
         <div className="flex-1 min-w-0">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-xs sm:text-sm font-bold text-sea uppercase tracking-wider">
-              Transparência & Engenharia Reversa Pericial
+              Aviso sobre os Dados & Metodologia
             </h2>
             <button
               onClick={() => setExpanded(!expanded)}
@@ -25,14 +25,14 @@ export function DisclaimerBanner() {
                 </>
               ) : (
                 <>
-                  Entenda o cálculo <ChevronDown className="w-3.5 h-3.5" />
+                  Entenda a estimativa <ChevronDown className="w-3.5 h-3.5" />
                 </>
               )}
             </button>
           </div>
           <p className="text-xs text-ink-muted mt-1 leading-relaxed">
-            A banca (CEV/UECE) e a PCCE <strong>não publicaram memória de cálculo oficial</strong>.
-            Esta ferramenta utiliza a fórmula reconstruída pericialmente (ponderação 15:1 + alternância de cotas) com <strong>99,64% de precisão matemática comprovada</strong>.
+            A AESP e a COGEP <strong>não divulgaram a memória de cálculo oficial</strong> da lotação da T1.
+            Para entender as classificações, criamos um cálculo aproximado (proporção estimada 15:1 + alternância de cotas) com <strong>99,64% de aderência matemática</strong> aos dados públicos conhecidos.
           </p>
 
           {expanded && (
@@ -40,8 +40,7 @@ export function DisclaimerBanner() {
               <div className="flex items-start gap-2 bg-white/70 rounded-xl p-2.5 border border-sea/10">
                 <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <p>
-                  <strong>Ressalva importante:</strong> A aderência do modelo é de 557 pares consistentes em 559.
-                  Pequenas variações isoladas podem decorrer de notas internas administrativas da AESP não divulgadas (ex.: conceito, disciplina, tiro ou avaliação prática) ou critérios de desempate específicos previstos no item 14.6 do edital.
+                  <strong>Ressalva importante:</strong> A fórmula matemática foi elaborada por nós apenas para tentar aproximar a ordem real. Não significa que a AESP usou essa regra específica — é bastante provável que a academia tenha considerado outras notas e métricas internas não divulgadas (como notas de tiro, defesa pessoal, conceito de turma ou critérios do edital).
                 </p>
               </div>
             </div>

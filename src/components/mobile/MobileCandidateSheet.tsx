@@ -83,21 +83,29 @@ export function MobileCandidateSheet({ convocado, onClose }: MobileCandidateShee
                 <p className="text-base font-bold text-ink font-mono mt-0.5">
                   {c.concurso.nota_total.toFixed(2)}
                 </p>
-                <span className="text-[10px] text-slate-400">Class: {c.concurso.rank_geral}º</span>
+                <span className="text-[10px] text-slate-400 font-mono">
+                  {c.concurso.rank_display || `${c.concurso.rank_geral}º geral`}
+                </span>
               </div>
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-2.5 text-center">
                 <span className="text-[10px] font-semibold text-slate-500 uppercase">Provão AESP</span>
                 <p className="text-base font-bold text-sea font-mono mt-0.5">
                   {c.provao.nota_total}
                 </p>
-                <span className="text-[10px] text-slate-400">Max: 100</span>
+                <span className="text-[10px] text-slate-400">/ 100 pts</span>
               </div>
               <div className="bg-slate-50 border border-slate-200/70 rounded-xl p-2.5 text-center">
-                <span className="text-[10px] font-semibold text-slate-500 uppercase">Score 15:1</span>
-                <p className="text-base font-bold text-ink font-mono mt-0.5">
-                  {c.calculo_final.nota_ponderada_15_para_1.toFixed(2)}
+                <span className="text-[10px] font-semibold text-slate-500 uppercase">Movimento</span>
+                <p className={`text-base font-bold font-mono mt-0.5 ${
+                  c.comparativo_posicoes.delta_vs_concurso > 0
+                    ? 'text-emerald-700'
+                    : c.comparativo_posicoes.delta_vs_concurso < 0
+                    ? 'text-rose-700'
+                    : 'text-slate-500'
+                }`}>
+                  {c.comparativo_posicoes.delta_vs_concurso > 0 ? `+${c.comparativo_posicoes.delta_vs_concurso}` : c.comparativo_posicoes.delta_vs_concurso}
                 </p>
-                <span className="text-[10px] text-slate-400">Final</span>
+                <span className="text-[10px] text-slate-400">no segmento</span>
               </div>
             </div>
 

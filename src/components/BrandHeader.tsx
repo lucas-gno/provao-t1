@@ -5,7 +5,7 @@ export function BrandHeader() {
         <img
           src="./logo-t1.png"
           alt="Mesmo Barco Provão T1"
-          className="h-36 sm:h-44 w-auto object-contain mx-auto"
+          className="block w-[min(72vw,280px)] md:w-[min(50vw,320px)] h-auto max-h-none object-contain object-center mx-auto"
         />
       </div>
 

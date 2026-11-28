@@ -116,7 +116,7 @@ export function DesktopSideDrawer({
                   {c.concurso.nota_total.toFixed(2)}
                 </p>
                 <span className="text-[10px] text-slate-500 font-mono">
-                  {c.concurso.rank_geral}º geral
+                  {c.concurso.rank_display || `${c.concurso.rank_geral}º geral`}
                 </span>
               </div>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
@@ -129,12 +129,18 @@ export function DesktopSideDrawer({
                 </span>
               </div>
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-3 text-center">
-                <span className="text-[10px] font-bold text-slate-400 uppercase">Score 15:1</span>
-                <p className="text-lg font-bold text-ink font-mono mt-0.5">
-                  {c.calculo_final.nota_ponderada_15_para_1.toFixed(3)}
+                <span className="text-[10px] font-bold text-slate-400 uppercase">Movimento</span>
+                <p className={`text-lg font-bold font-mono mt-0.5 ${
+                  c.comparativo_posicoes.delta_vs_concurso > 0
+                    ? 'text-emerald-700'
+                    : c.comparativo_posicoes.delta_vs_concurso < 0
+                    ? 'text-rose-700'
+                    : 'text-slate-500'
+                }`}>
+                  {c.comparativo_posicoes.delta_vs_concurso > 0 ? `+${c.comparativo_posicoes.delta_vs_concurso}` : c.comparativo_posicoes.delta_vs_concurso}
                 </p>
                 <span className="text-[10px] text-slate-500 font-mono">
-                  Final ponderado
+                  no segmento
                 </span>
               </div>
             </div>

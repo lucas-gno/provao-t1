@@ -52,24 +52,24 @@ export function SimuladorView() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 pb-20 md:pb-12">
+    <div className="w-full max-w-7xl mx-auto space-y-6 pb-20 md:pb-12">
       {/* Header Banner */}
       <div className="bg-white/90 backdrop-blur-md rounded-2xl p-6 border border-slate-200/80 shadow-2xs space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-sea/10 text-sea">
-          <span>Simulador Oficial da 2ª Turma</span>
+          <span>Simulador da 2ª Turma</span>
         </div>
         <h1 className="text-2xl sm:text-3xl font-extrabold text-ink tracking-tight">
           Projeção de Lotação na 2ª Turma (T2)
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 max-w-2xl leading-relaxed">
-          Descubra qual será sua posição na convocação de escolha de vagas se o cálculo de 15:1 da T1 for mantido pela AESP/COGEP na T2.
+          Veja a sua posição real na fila da T2 e simule o impacto de diferentes notas no provão da AESP para a ordem de escolha de vagas.
         </p>
       </div>
 
       {/* Search Bar */}
       <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-2xs space-y-3">
         <label className="block text-xs font-bold text-ink uppercase tracking-wider">
-          Pesquisar Candidato da Turma 2 (1.477 na fila)
+          Pesquisar candidato
         </label>
         <div className="relative">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5 pointer-events-none" />
@@ -77,7 +77,7 @@ export function SimuladorView() {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Digite seu nome completo ou número de inscrição (Ex: Lucas Galdino ou 19316)..."
+            placeholder="Nome ou número de inscrição..."
             className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-medium text-ink placeholder-slate-400 focus:outline-hidden focus:border-sea focus:ring-2 focus:ring-sea/10 transition-all"
           />
           {searchQuery && (
@@ -279,12 +279,12 @@ export function SimuladorView() {
                 <h3 className="text-base font-bold text-ink">
                   Resultado da Projeção para a Lotação da T2
                 </h3>
-                <span className="text-xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-sea/10 text-sea">
-                  Ponderação 15:1
+                <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-sea/10 text-sea">
+                  Simulação Estimada
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-center">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-center">
                 <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
                     Posição na sua Lista da T2
@@ -299,7 +299,7 @@ export function SimuladorView() {
                     {simulation.deltaPosInSegment < 0 && (
                       <span className="text-rose-700 font-bold">{simulation.deltaPosInSegment} posições perdidas</span>
                     )}
-                    {simulation.deltaPosInSegment === 0 && 'Posição estável'}
+                    {simulation.deltaPosInSegment === 0 && 'Posição mantida'}
                   </p>
                 </div>
 
@@ -317,19 +317,7 @@ export function SimuladorView() {
                     {simulation.deltaSlotInT2 < 0 && (
                       <span className="text-rose-700 font-bold">{simulation.deltaSlotInT2} vagas recuadas</span>
                     )}
-                    {simulation.deltaSlotInT2 === 0 && 'Slot mantido'}
-                  </p>
-                </div>
-
-                <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
-                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                    Score Final Ponderado
-                  </span>
-                  <p className="text-3xl font-black text-ink mt-1 font-mono">
-                    {simulation.simulatedScore.toFixed(3)}
-                  </p>
-                  <p className="text-[11px] text-slate-500 mt-1 font-mono">
-                    {selectedCandidate.score_concurso.toFixed(2)} + ({(provaoScore / 15).toFixed(2)})
+                    {simulation.deltaSlotInT2 === 0 && 'Slot mantido na chamada geral'}
                   </p>
                 </div>
               </div>

@@ -14,15 +14,15 @@ export function DesktopNavbar({
   onFocusSearch,
 }: DesktopNavbarProps) {
   const tabs: Array<{ id: TabId; label: string; icon: typeof ListOrdered }> = [
-    { id: 'lotacao', label: 'Ordem de Lotação', icon: ListOrdered },
-    { id: 'simulador', label: 'Simulador T2', icon: Calculator },
-    { id: 'funil', label: 'Funil e Vagas', icon: PieChart },
-    { id: 'regra', label: 'A Regra Explicada', icon: BookOpen },
+    { id: 'lotacao', label: 'Lotação', icon: ListOrdered },
+    { id: 'simulador', label: 'Simular T2', icon: Calculator },
+    { id: 'funil', label: 'Funil T1', icon: PieChart },
+    { id: 'regra', label: 'A Regra', icon: BookOpen },
   ]
 
   return (
     <header className="sticky top-0 z-40 w-full glass-header">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
         {/* Brand identity */}
         <div className="flex items-center gap-3 shrink-0">
           <img
@@ -45,7 +45,7 @@ export function DesktopNavbar({
           </div>
         </div>
 
-        {/* Desktop Tab links with spring indicator */}
+        {/* Desktop Tab links */}
         <nav aria-label="Navegação Desktop" className="flex items-center gap-1.5 bg-slate-100/80 p-1.5 rounded-2xl border border-slate-200/60 shadow-xs">
           {tabs.map((tab) => {
             const Icon = tab.icon
@@ -55,7 +55,7 @@ export function DesktopNavbar({
               <button
                 key={tab.id}
                 onClick={() => onSelectTab(tab.id)}
-                className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold transition-all duration-150 ${
+                className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-all duration-150 ${
                   isActive ? 'text-sea' : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
@@ -77,7 +77,7 @@ export function DesktopNavbar({
         {onFocusSearch && (
           <button
             onClick={onFocusSearch}
-            className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-500 hover:border-sea/30 hover:text-slate-800 transition-colors shadow-2xs"
+            className="hidden lg:flex items-center gap-2 px-3.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs text-slate-500 hover:border-sea/30 hover:text-slate-800 transition-colors shadow-2xs whitespace-nowrap shrink-0"
           >
             <Search className="w-3.5 h-3.5" />
             <span>Buscar candidato...</span>

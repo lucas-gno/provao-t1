@@ -41,7 +41,7 @@ export function App() {
       )}
 
       {/* Main Content Area */}
-      <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6">
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-4 sm:py-6 space-y-6">
         {/* On Mobile: Render clean brand header */}
         {isMobile && <BrandHeader />}
 
@@ -58,7 +58,7 @@ export function App() {
       )}
 
       {/* Footer - Identical to Mesmo Barco */}
-      <footer className="border-t border-line/80 py-6 text-center text-xs text-ink-soft space-y-3 px-4 mb-16 md:mb-0">
+      <footer className="border-t border-line/80 py-6 text-center text-xs text-ink-soft space-y-3 px-4 mb-16 md:mb-0 max-w-7xl mx-auto w-full">
         <div className="space-y-1">
           <p>
             Feito por <strong className="font-bold text-ink">Lucas Galdino</strong> ·

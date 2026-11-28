@@ -46,15 +46,17 @@ export function MobileCandidateCard({ convocado, onSelect }: MobileCandidateCard
           </div>
         </div>
 
-        {/* Right: Score and Movement Delta */}
-        <div className="flex flex-col items-end shrink-0 text-right pl-1">
+        {/* Right: Provão Score and Movement Delta */}
+        <div className="flex flex-col items-end shrink-0 text-right pl-2">
           <div className="flex items-baseline gap-1">
-            <span className="text-sm font-bold text-ink font-mono">
-              {convocado.calculo_final.nota_ponderada_15_para_1.toFixed(2)}
+            <span className="text-sm font-bold text-sea font-mono">
+              {convocado.provao.nota_total}
             </span>
+            <span className="text-[10px] text-slate-400 font-mono">pts</span>
           </div>
+          <span className="text-[10px] text-slate-400 -mt-0.5 mb-0.5">Provão</span>
 
-          <div className="mt-0.5">
+          <div>
             {delta > 0 && (
               <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200">
                 <TrendingUp className="w-2.5 h-2.5" /> +{delta}

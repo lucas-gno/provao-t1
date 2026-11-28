@@ -104,7 +104,7 @@ export function LotacaoView() {
   }
 
   return (
-    <div className="w-full max-w-5xl mx-auto space-y-6 pb-20 md:pb-12">
+    <div className="w-full max-w-7xl mx-auto space-y-6 pb-20 md:pb-12">
       {/* Top Banner KPI strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
@@ -152,7 +152,7 @@ export function LotacaoView() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Buscar por nome ou número de inscrição..."
+            placeholder="Nome ou inscrição..."
             className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-200 bg-slate-50/50 text-sm font-medium text-ink placeholder-slate-400 focus:outline-hidden focus:border-sea focus:ring-2 focus:ring-sea/10 transition-all"
           />
           {query && (
@@ -165,8 +165,8 @@ export function LotacaoView() {
           )}
         </div>
 
-        {/* Filter Chips */}
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none text-xs">
+        {/* Filter Chips - wrapped so all filters are visible at once */}
+        <div className="flex flex-wrap items-center gap-1.5 text-xs">
           <div className="flex items-center gap-1 text-slate-400 shrink-0 mr-1 text-[11px] font-semibold">
             <Filter className="w-3.5 h-3.5" />
             <span>Filtrar:</span>

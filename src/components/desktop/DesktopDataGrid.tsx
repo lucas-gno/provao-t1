@@ -9,7 +9,7 @@ interface DesktopDataGridProps {
   onSelect: (c: ConvocadoMaster) => void
 }
 
-type SortField = 'posicao' | 'nome' | 'concurso' | 'provao' | 'score' | 'delta'
+type SortField = 'posicao' | 'nome' | 'concurso' | 'provao' | 'delta'
 
 export function DesktopDataGrid({
   convocados,
@@ -50,10 +50,6 @@ export function DesktopDataGrid({
           v1 = a.provao.nota_total
           v2 = b.provao.nota_total
           break
-        case 'score':
-          v1 = a.calculo_final.nota_ponderada_15_para_1
-          v2 = b.calculo_final.nota_ponderada_15_para_1
-          break
         case 'delta':
           v1 = a.comparativo_posicoes.delta_vs_concurso
           v2 = b.comparativo_posicoes.delta_vs_concurso
@@ -90,10 +86,10 @@ export function DesktopDataGrid({
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
-              <th className="py-3.5 px-4 w-32">Segmento</th>
+              <th className="py-3.5 px-4 w-36">Segmento</th>
               <th
                 onClick={() => handleSort('concurso')}
-                className="py-3.5 px-4 cursor-pointer hover:text-slate-800 transition-colors text-right w-28"
+                className="py-3.5 px-4 cursor-pointer hover:text-slate-800 transition-colors text-right w-32"
               >
                 <div className="flex items-center justify-end gap-1.5">
                   <span>Concurso</span>
@@ -106,15 +102,6 @@ export function DesktopDataGrid({
               >
                 <div className="flex items-center justify-end gap-1.5">
                   <span>Provão</span>
-                  <ArrowUpDown className="w-3 h-3 text-slate-400" />
-                </div>
-              </th>
-              <th
-                onClick={() => handleSort('score')}
-                className="py-3.5 px-4 cursor-pointer hover:text-slate-800 transition-colors text-right w-32"
-              >
-                <div className="flex items-center justify-end gap-1.5">
-                  <span>Score 15:1</span>
                   <ArrowUpDown className="w-3 h-3 text-slate-400" />
                 </div>
               </th>
@@ -185,12 +172,7 @@ export function DesktopDataGrid({
                     <span className="text-[10px] text-slate-400">/ 100 pts</span>
                   </td>
 
-                  {/* Score 15:1 */}
-                  <td className="py-3 px-4 text-right font-mono font-bold text-ink">
-                    <div>{c.calculo_final.nota_ponderada_15_para_1.toFixed(3)}</div>
-                  </td>
-
-                  {/* Delta */}
+                  {/* Movimento */}
                   <td className="py-3 px-4 text-center">
                     {delta > 0 && (
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
@@ -203,15 +185,15 @@ export function DesktopDataGrid({
                       </span>
                     )}
                     {delta === 0 && (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200">
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200">
                         <Minus className="w-3 h-3" /> 0
                       </span>
                     )}
                   </td>
 
-                  {/* Arrow */}
+                  {/* Chevron Action */}
                   <td className="py-3 px-3 text-right">
-                    <ChevronRight className={`w-4 h-4 ${isSelected ? 'text-sea' : 'text-slate-300'}`} />
+                    <ChevronRight className="w-4 h-4 text-slate-300 group-hover:text-sea transition-colors" />
                   </td>
                 </tr>
               )
