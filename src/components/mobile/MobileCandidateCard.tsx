@@ -9,74 +9,65 @@ interface MobileCandidateCardProps {
 
 export function MobileCandidateCard({ convocado, onSelect }: MobileCandidateCardProps) {
   const delta = convocado.comparativo_posicoes.delta_vs_concurso
-  const isCotaNegro = convocado.slot_tipo.includes('Negro')
-  const isCotaPcd = convocado.slot_tipo.includes('PcD')
+  const isPcd = convocado.segmento === 'PcD' || convocado.segmento === 'Negro e PcD'
+  const isNegro = convocado.segmento === 'Negro'
 
   return (
     <div
       onClick={() => onSelect(convocado)}
-      className="tap-active group relative bg-white/85 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-xs hover:border-sea/30 transition-all cursor-pointer"
+      className="tap-active group relative bg-white/90 rounded-xl p-3 border border-slate-200/80 shadow-2xs hover:border-sea/30 transition-all cursor-pointer w-full min-w-0"
     >
-      <div className="flex items-center justify-between gap-3">
-        {/* Left: Position & Badge */}
-        <div className="flex items-center gap-3">
-          <div className="flex flex-col items-center justify-center w-11 h-11 rounded-xl bg-slate-50 border border-slate-200/60 shrink-0">
-            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-tighter">Pos</span>
-            <span className="text-base font-extrabold text-ink leading-none font-mono">
-              {convocado.posicao_convocacao}º
-            </span>
+      <div className="flex items-center justify-between gap-2.5 w-full min-w-0">
+        {/* Left: Position & Candidate Info */}
+        <div className="flex items-center gap-2.5 min-w-0 flex-1">
+          <div className="flex flex-col items-center justify-center w-10 h-10 rounded-lg bg-slate-100 text-slate-800 shrink-0 font-mono font-bold text-xs">
+            {convocado.posicao_convocacao}º
           </div>
 
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h3 className="text-sm font-bold text-ink truncate group-hover:text-sea transition-colors">
               {convocado.nome}
             </h3>
-            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
               <span className="text-[11px] font-mono text-slate-400">
                 #{convocado.pedido}
               </span>
-              {isCotaNegro && (
-                <Badge variant="purple" size="sm">
-                  Cota Negro (20%)
-                </Badge>
+              {isPcd ? (
+                <Badge variant="gold" size="sm">Cota PcD</Badge>
+              ) : isNegro ? (
+                <Badge variant="purple" size="sm">Cota Negro</Badge>
+              ) : (
+                <Badge variant="neutral" size="sm">Ampla</Badge>
               )}
-              {isCotaPcd && (
-                <Badge variant="gold" size="sm">
-                  Cota PcD (5%)
-                </Badge>
-              )}
-              {!isCotaNegro && !isCotaPcd && (
-                <Badge variant="neutral" size="sm">
-                  Ampla
-                </Badge>
-              )}
+              <span className="text-[10px] text-slate-400 font-mono">
+                {convocado.concurso.rank_display || `${convocado.concurso.nota_total.toFixed(2)} pts`}
+              </span>
             </div>
           </div>
         </div>
 
         {/* Right: Score and Movement Delta */}
-        <div className="flex flex-col items-end shrink-0">
-          <div className="flex items-center gap-1">
-            <span className="text-xs text-slate-400">Nota:</span>
+        <div className="flex flex-col items-end shrink-0 text-right pl-1">
+          <div className="flex items-baseline gap-1">
             <span className="text-sm font-bold text-ink font-mono">
               {convocado.calculo_final.nota_ponderada_15_para_1.toFixed(2)}
             </span>
           </div>
 
-          <div className="mt-1">
+          <div className="mt-0.5">
             {delta > 0 && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                <TrendingUp className="w-3 h-3" /> +{delta}
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200">
+                <TrendingUp className="w-2.5 h-2.5" /> +{delta}
               </span>
             )}
             {delta < 0 && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                <TrendingDown className="w-3 h-3" /> {delta}
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md border border-rose-200">
+                <TrendingDown className="w-2.5 h-2.5" /> {delta}
               </span>
             )}
             {delta === 0 && (
-              <span className="inline-flex items-center gap-0.5 text-[11px] font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200">
-                <Minus className="w-3 h-3" /> 0
+              <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded-md border border-slate-200">
+                <Minus className="w-2.5 h-2.5" /> 0
               </span>
             )}
           </div>

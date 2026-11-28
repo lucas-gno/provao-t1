@@ -17,6 +17,7 @@ export function LotacaoView() {
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState<FilterType>('all')
   const [selectedConvocado, setSelectedConvocado] = useState<ConvocadoMaster | null>(null)
+  const [displayLimit, setDisplayLimit] = useState(40)
 
   // 1. Search filtering
   const searchedCandidates = useMemo(() => {
@@ -28,7 +29,7 @@ export function LotacaoView() {
     return searchedCandidates.filter((c) => {
       if (filter === 'all') return true
       if (filter === 'ampla') return c.segmento === 'Ampla'
-      if (filter === 'negro') return c.segmento === 'Negro' || c.segmento === 'Negro e PcD'
+      if (filter === 'negro') return c.segmento === 'Negro'
       if (filter === 'pcd') return c.segmento === 'PcD' || c.segmento === 'Negro e PcD'
       if (filter === 'up') return c.comparativo_posicoes.delta_vs_concurso > 0
       if (filter === 'down') return c.comparativo_posicoes.delta_vs_concurso < 0
@@ -36,6 +37,12 @@ export function LotacaoView() {
       return true
     })
   }, [searchedCandidates, filter])
+
+  // Mobile candidate slice for high-performance rendering
+  const mobileVisibleCandidates = useMemo(() => {
+    if (query.trim() || filter !== 'all') return filteredCandidates
+    return filteredCandidates.slice(0, displayLimit)
+  }, [filteredCandidates, query, filter, displayLimit])
 
   // Navigation handlers for Desktop Side Drawer
   const currentIndex = useMemo(() => {
@@ -97,7 +104,7 @@ export function LotacaoView() {
   }
 
   return (
-    <div className="space-y-6 pb-20 md:pb-12">
+    <div className="w-full max-w-5xl mx-auto space-y-6 pb-20 md:pb-12">
       {/* Top Banner KPI strip */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
@@ -124,7 +131,7 @@ export function LotacaoView() {
             <span>Maior Salto</span>
           </div>
           <p className="text-xl font-extrabold text-emerald-700 mt-1 font-mono">+{stats.maxUp}</p>
-          <p className="text-[10px] text-emerald-600/80 mt-0.5">Posições ganhas</p>
+          <p className="text-[10px] text-emerald-600/80 mt-0.5">Posições no segmento</p>
         </div>
 
         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
@@ -133,7 +140,7 @@ export function LotacaoView() {
             <span>Maior Queda</span>
           </div>
           <p className="text-xl font-extrabold text-rose-700 mt-1 font-mono">-{stats.maxDown}</p>
-          <p className="text-[10px] text-rose-600/80 mt-0.5">Posições perdidas</p>
+          <p className="text-[10px] text-rose-600/80 mt-0.5">Posições no segmento</p>
         </div>
       </div>
 
@@ -252,7 +259,7 @@ export function LotacaoView() {
       {isMobile ? (
         /* Mobile List of Cards + Spring Bottom Sheet */
         <div className="space-y-2.5">
-          {filteredCandidates.map((c) => (
+          {mobileVisibleCandidates.map((c) => (
             <MobileCandidateCard
               key={c.posicao_convocacao}
               convocado={c}
@@ -266,6 +273,18 @@ export function LotacaoView() {
               <p className="text-xs text-slate-500 mt-1">
                 Tente buscar apenas pelo primeiro nome ou número de inscrição.
               </p>
+            </div>
+          )}
+
+          {/* Load More Button for Mobile */}
+          {mobileVisibleCandidates.length < filteredCandidates.length && (
+            <div className="pt-2 text-center">
+              <button
+                onClick={() => setDisplayLimit((cur) => cur + 50)}
+                className="w-full py-3 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 hover:bg-slate-50 shadow-2xs transition-colors"
+              >
+                Carregar mais convocados ({filteredCandidates.length - mobileVisibleCandidates.length} restantes)...
+              </button>
             </div>
           )}
 

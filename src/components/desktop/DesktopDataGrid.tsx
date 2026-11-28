@@ -134,8 +134,8 @@ export function DesktopDataGrid({
             {sorted.map((c) => {
               const delta = c.comparativo_posicoes.delta_vs_concurso
               const isSelected = selectedConvocado?.pedido === c.pedido
-              const isCotaNegro = c.slot_tipo.includes('Negro')
-              const isCotaPcd = c.slot_tipo.includes('PcD')
+              const isPcd = c.segmento === 'PcD' || c.segmento === 'Negro e PcD'
+              const isNegro = c.segmento === 'Negro'
 
               return (
                 <tr
@@ -166,15 +166,17 @@ export function DesktopDataGrid({
 
                   {/* Segmento */}
                   <td className="py-3 px-4">
-                    {isCotaNegro && <Badge variant="purple" size="sm">Cota Negro</Badge>}
-                    {isCotaPcd && <Badge variant="gold" size="sm">Cota PcD</Badge>}
-                    {!isCotaNegro && !isCotaPcd && <Badge variant="neutral" size="sm">Ampla</Badge>}
+                    {isPcd && <Badge variant="gold" size="sm">Cota PcD (5%)</Badge>}
+                    {!isPcd && isNegro && <Badge variant="purple" size="sm">Cota Negro (20%)</Badge>}
+                    {!isPcd && !isNegro && <Badge variant="neutral" size="sm">Ampla</Badge>}
                   </td>
 
                   {/* Concurso */}
                   <td className="py-3 px-4 text-right font-mono font-medium text-slate-700">
                     <div>{c.concurso.nota_total.toFixed(2)}</div>
-                    <span className="text-[10px] text-slate-400">{c.concurso.rank_geral}º geral</span>
+                    <span className="text-[10px] text-slate-400">
+                      {c.concurso.rank_display || `${c.concurso.rank_geral}º geral`}
+                    </span>
                   </td>
 
                   {/* Provão */}

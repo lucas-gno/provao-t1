@@ -1,11 +1,10 @@
 import React, { createContext, useContext, useEffect, useState, useMemo } from 'react'
-import type { ConvocadoMaster, FunilData, T2Candidate } from '../types'
+import type { ConvocadoMaster, T2Candidate } from '../types'
 import { createSearchIndex } from './search'
 import type Fuse from 'fuse.js'
 
 interface DataContextType {
   convocados: ConvocadoMaster[]
-  funil: FunilData | null
   t2Candidates: T2Candidate[]
   loading: boolean
   error: string | null
@@ -17,7 +16,6 @@ const DataContext = createContext<DataContextType | null>(null)
 
 export function DataProvider({ children }: { children: React.ReactNode }) {
   const [convocados, setConvocados] = useState<ConvocadoMaster[]>([])
-  const [funil, setFunil] = useState<FunilData | null>(null)
   const [t2Candidates, setT2Candidates] = useState<T2Candidate[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -25,19 +23,16 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     async function loadData() {
       try {
-        const [resConv, resFunil, resT2] = await Promise.all([
+        const [resConv, resT2] = await Promise.all([
           fetch('./data/t1_audit_master.json'),
-          fetch('./data/t1_funil_completo.json'),
-          fetch('./data/t2_candidates_minimal.json'),
+          fetch('./data/t2_candidates.json'),
         ])
 
         if (!resConv.ok) throw new Error('Falha ao carregar lista de lotação T1.')
         const dataConv: ConvocadoMaster[] = await resConv.json()
-        const dataFunil: FunilData = resFunil.ok ? await resFunil.json() : null
         const dataT2: T2Candidate[] = resT2.ok ? await resT2.json() : []
 
         setConvocados(dataConv)
-        setFunil(dataFunil)
         setT2Candidates(dataT2)
       } catch (err) {
         setError(err instanceof Error ? err.message : 'Erro ao inicializar dados.')
@@ -71,7 +66,6 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     <DataContext.Provider
       value={{
         convocados,
-        funil,
         t2Candidates,
         loading,
         error,

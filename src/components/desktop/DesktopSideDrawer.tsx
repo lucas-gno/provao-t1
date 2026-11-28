@@ -36,8 +36,8 @@ export function DesktopSideDrawer({
 
   if (!convocado) return null
   const c = convocado
-  const isCotaNegro = c.slot_tipo.includes('Negro')
-  const isCotaPcd = c.slot_tipo.includes('PcD')
+  const isPcd = c.segmento === 'PcD' || c.segmento === 'Negro e PcD'
+  const isNegro = c.segmento === 'Negro'
 
   return (
     <AnimatePresence>
@@ -56,9 +56,9 @@ export function DesktopSideDrawer({
                 <span className="text-2xl font-black text-ink font-mono">
                   {c.posicao_convocacao}º Lugar
                 </span>
-                {isCotaNegro && <Badge variant="purple">Cota Negro (20%)</Badge>}
-                {isCotaPcd && <Badge variant="gold">Cota PcD (5%)</Badge>}
-                {!isCotaNegro && !isCotaPcd && <Badge variant="neutral">Ampla</Badge>}
+                {isPcd && <Badge variant="gold">Cota PcD (5%)</Badge>}
+                {!isPcd && isNegro && <Badge variant="purple">Cota Negro (20%)</Badge>}
+                {!isPcd && !isNegro && <Badge variant="neutral">Ampla</Badge>}
               </div>
               <h2 className="text-lg font-bold text-ink mt-1">{c.nome}</h2>
               <div className="flex items-center gap-2 text-xs text-slate-500 font-mono mt-0.5">

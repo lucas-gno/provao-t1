@@ -8,6 +8,7 @@ export interface ConcursoScores {
   rank_geral?: number
   rank_negro?: number | null
   rank_pcd?: number | null
+  rank_display?: string
 }
 
 export interface ProvaoData {
@@ -24,10 +25,9 @@ export interface CalculoFinal {
 
 export interface ComparativoPosicoes {
   posicao_real_lotacao: number
-  posicao_teorica_apenas_concurso: number
-  posicao_teorica_soma_bruta: number
+  posicao_concurso_segmento?: number
+  posicao_real_segmento?: number
   delta_vs_concurso: number
-  delta_vs_soma_bruta: number
 }
 
 export interface ConvocadoMaster {
@@ -46,47 +46,17 @@ export interface ConvocadoMaster {
   diagnostico_explicativo: string
 }
 
-export interface FunilData {
-  etapa_1_convocacao_inicial: {
-    total_convocados_mapeados: number
-    vagas_imediatas: number
-    cadastro_reserva_t1: number
-    chamada_complementar: number
-    evasao_pre_provao: number
-    taxa_evasao_pre_provao_pct: number
-  }
-  etapa_2_provao_regular_p1: {
-    total_inscritos_p1: number
-    presentes_p1: number
-    faltosos_p1: number
-    aprovados_p1: number
-    taxa_aprovacao_p1_pct: number
-    reprovados_disciplina_p1: number
-    reprovados_perfil_total_p1: number
-  }
-  etapa_3_provao_segunda_chamada_p2: {
-    total_inscritos_p2: number
-    aprovados_p2: number
-    reprovados_p2: number
-    taxa_aprovacao_p2_pct: number
-  }
-  etapa_4_convocacao_lotacao: {
-    total_convocados_lotacao: number
-    aprovados_p1_nao_convocados_count: number
-    aprovados_p1_nao_convocados_lista: Array<{
-      pedido: number
-      name: string
-      total: number
-    }>
-    pendentes_segunda_chamada_p2: number
-  }
-}
-
 export interface T2Candidate {
   pedido: number
   name: string
-  segment?: string
-  rank_geral?: number
-  score_total: number
-  in_remaining_queue?: boolean
+  segment: 'Ampla' | 'Negro' | 'PcD' | 'Negro e PcD'
+  condition: string
+  score_concurso: number
+  rank_geral: number
+  rank_negro: number | null
+  rank_pcd: number | null
+  ampla_pos: number | null
+  negro_pos: number | null
+  pcd_pos: number | null
+  min_vagas_t2: number | null
 }
