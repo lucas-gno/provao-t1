@@ -1,0 +1,57 @@
+{
+  "etapa_1_convocacao_inicial": {
+    "total_convocados_mapeados": 815,
+    "vagas_imediatas": 500,
+    "cadastro_reserva_t1": 261,
+    "chamada_complementar": 55,
+    "evasao_pre_provao": 92,
+    "taxa_evasao_pre_provao_pct": 11.29
+  },
+  "etapa_2_provao_regular_p1": {
+    "total_inscritos_p1": 697,
+    "presentes_p1": 689,
+    "faltosos_p1": 8,
+    "aprovados_p1": 567,
+    "taxa_aprovacao_p1_pct": 82.29,
+    "reprovados_disciplina_p1": 101,
+    "reprovados_perfil_total_p1": 21
+  },
+  "etapa_3_provao_segunda_chamada_p2": {
+    "total_inscritos_p2": 52,
+    "aprovados_p2": 44,
+    "reprovados_p2": 8,
+    "taxa_aprovacao_p2_pct": 84.62
+  },
+  "etapa_4_convocacao_lotacao": {
+    "total_convocados_lotacao": 562,
+    "aprovados_p1_nao_convocados_count": 5,
+    "aprovados_p1_nao_convocados_lista": [
+      {
+        "pedido": 9224,
+        "name": "AFONSO LUIZ DE FRANCA NETO",
+        "total": 89
+      },
+      {
+        "pedido": 15764,
+        "name": "DEBORA SUELEN FONTENELE SOUSA",
+        "total": 89
+      },
+      {
+        "pedido": 38427,
+        "name": "FRANCISCA HEMERLY MARROCOS SARAIVA",
+        "total": 85
+      },
+      {
+        "pedido": 29082,
+        "name": "LETICIA SAMPAIO GONCALVES",
+        "total": 93
+      },
+      {
+        "pedido": 6814,
+        "name": "MARIA BEATRIZ DE ANDRADE DOS SANTOS PINHEIRO",
+        "total": 91
+      }
+    ],
+    "pendentes_segunda_chamada_p2": 44
+  }
+}
