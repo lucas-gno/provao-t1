@@ -18,6 +18,7 @@ import {
   ListOrdered,
   ChevronDown,
   ArrowUpRight,
+  ExternalLink,
 } from 'lucide-react'
 
 export function SimuladorView() {
@@ -255,11 +256,21 @@ export function SimuladorView() {
             {/* Calling Requirement */}
             <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
               <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <CheckCircle2 className="w-4 h-4 text-sea shrink-0" />
                   <span>
                     Pra você entrar na T2: <strong>Turma de pelo menos {selectedCandidate.min_vagas_t2} vagas</strong>.
                   </span>
+                  <a
+                    href={`https://lucas-gno.github.io/mesmo-barco/#/candidato/${selectedCandidate.pedido}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-sea hover:text-emerald-800 hover:underline bg-sea/10 hover:bg-sea/20 px-2 py-0.5 rounded-md transition-colors shrink-0"
+                    title="Ver análise completa e detalhes no Mesmo Barco"
+                  >
+                    <span>Ver no Mesmo Barco</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
                 </div>
                 {simulation.isCalled && (
                   <button
