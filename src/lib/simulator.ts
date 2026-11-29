@@ -25,6 +25,8 @@ export interface T2SimulatedSlot {
   deltaVsBase: number
   isTarget: boolean
   posInSegment: number
+  isCotistaNaAmpla?: boolean
+  fromVacantQuota?: 'PcD' | 'Negro' | null
 }
 
 function isNegroSlot(slot: number): boolean {
@@ -32,10 +34,7 @@ function isNegroSlot(slot: number): boolean {
 }
 
 function isPcdSlot(slot: number): boolean {
-  if (slot <= 205) {
-    return slot % 20 === 5
-  }
-  return (slot - 4) % 20 === 0
+  return slot % 20 === 5
 }
 
 interface ScoredCandidate {
@@ -55,12 +54,13 @@ function preparePools(
     const isTarget = targetPedido !== null && c.pedido === targetPedido
     const pr = isTarget ? targetScore : BASELINE_PROVAO
     const simScore = Number((c.score_concurso + pr / 15.0).toFixed(4))
-    const initialPos =
-      c.segment === 'PcD' || c.segment === 'Negro e PcD'
-        ? c.pcd_pos || 1
-        : c.segment === 'Negro'
-        ? c.negro_pos || 1
-        : c.ampla_pos || 1
+    const isNegroTrack = c.entry_list === 'Negro' || (!c.entry_list && c.segment === 'Negro')
+    const isPcdTrack = c.entry_list === 'PcD' || (!c.entry_list && (c.segment === 'PcD' || c.segment === 'Negro e PcD'))
+    const initialPos = isPcdTrack
+      ? c.pcd_pos || 1
+      : isNegroTrack
+      ? c.negro_pos || 1
+      : c.ampla_pos || c.rank_geral || 1
 
     return {
       candidate: c,
@@ -71,17 +71,17 @@ function preparePools(
     }
   }
 
-  // Strictly partitioned by their designated competitive track to prevent pool collision
+  // Strictly partitioned by their designated competitive track per statutory quota rules
   const pcdPool = allCandidates
-    .filter((c) => (c.segment === 'PcD' || c.segment === 'Negro e PcD') && c.condition !== 'Sub judice' && c.pcd_pos != null)
+    .filter((c) => (c.entry_list === 'PcD' || (!c.entry_list && (c.segment === 'PcD' || c.segment === 'Negro e PcD'))) && c.condition !== 'Sub judice' && c.pcd_pos != null)
     .map(scoreCandidate)
 
   const negroPool = allCandidates
-    .filter((c) => c.segment === 'Negro' && c.condition !== 'Sub judice' && c.negro_pos != null)
+    .filter((c) => (c.entry_list === 'Negro' || (!c.entry_list && c.segment === 'Negro')) && c.condition !== 'Sub judice' && c.negro_pos != null)
     .map(scoreCandidate)
 
   const amplaPool = allCandidates
-    .filter((c) => c.segment === 'Ampla' && c.condition !== 'Sub judice' && c.ampla_pos != null)
+    .filter((c) => (c.entry_list === 'Ampla' || (!c.entry_list && c.segment === 'Ampla')) && c.condition !== 'Sub judice' && c.ampla_pos != null)
     .map(scoreCandidate)
 
   // Sort: higher simScore first. If equal score, preserve original contest order (initialPos)
@@ -123,6 +123,12 @@ export function buildT2SimulatedQueue(
       } else if (aIdx < basePools.amplaPool.length) {
         baseSlotMap.set(basePools.amplaPool[aIdx].candidate.pedido, slot)
         aIdx++
+      } else if (nIdx < basePools.negroPool.length) {
+        baseSlotMap.set(basePools.negroPool[nIdx].candidate.pedido, slot)
+        nIdx++
+      } else if (pIdx < basePools.pcdPool.length) {
+        baseSlotMap.set(basePools.pcdPool[pIdx].candidate.pedido, slot)
+        pIdx++
       } else {
         break
       }
@@ -161,12 +167,25 @@ export function buildT2SimulatedQueue(
       aIdx++
       posInSegment = aIdx
       slotType = 'Ampla'
+    } else if (nIdx < activePools.negroPool.length) {
+      item = activePools.negroPool[nIdx]
+      nIdx++
+      posInSegment = nIdx
+      slotType = 'Negro'
+    } else if (pIdx < activePools.pcdPool.length) {
+      item = activePools.pcdPool[pIdx]
+      pIdx++
+      posInSegment = pIdx
+      slotType = 'PcD'
     } else {
       break
     }
 
     const baseSlot = baseSlotMap.get(item.candidate.pedido) ?? slot
     const deltaVsBase = baseSlot - slot
+
+    const isCotistaNaAmpla = item.candidate.segment !== 'Ampla' && slotType === 'Ampla'
+    const fromVacantQuota = item.candidate.from_vacant_quota || null
 
     slots.push({
       slot,
@@ -177,6 +196,8 @@ export function buildT2SimulatedQueue(
       deltaVsBase,
       isTarget: item.isTarget,
       posInSegment,
+      isCotistaNaAmpla,
+      fromVacantQuota,
     })
   }
 
@@ -192,14 +213,14 @@ export function simulateT2(
   const minVagas = candidate.min_vagas_t2 || 1500
   const isCalled = minVagas <= t2Size
 
-  const isPcd = candidate.segment === 'PcD' || candidate.segment === 'Negro e PcD'
-  const isNegro = candidate.segment === 'Negro'
+  const isNegro = candidate.entry_list === 'Negro' || (!candidate.entry_list && candidate.segment === 'Negro')
+  const isPcd = candidate.entry_list === 'PcD' || (!candidate.entry_list && (candidate.segment === 'PcD' || candidate.segment === 'Negro e PcD'))
 
   const initialPos = isPcd
     ? candidate.pcd_pos || 1
     : isNegro
     ? candidate.negro_pos || 1
-    : candidate.ampla_pos || 1
+    : candidate.ampla_pos || candidate.rank_geral || 1
 
   // Use the exact same pool preparation as the queue
   const activePools = preparePools(allCandidates, candidate.pedido, provaoScore)

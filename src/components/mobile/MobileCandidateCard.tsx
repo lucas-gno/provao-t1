@@ -32,7 +32,11 @@ export function MobileCandidateCard({ convocado, onSelect }: MobileCandidateCard
               <span className="text-[11px] font-mono text-slate-400">
                 #{convocado.pedido}
               </span>
-              {isPcd ? (
+              {convocado.is_cotista_na_ampla ? (
+                <Badge variant="teal" size="sm" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
+                  Ampla (cotista)
+                </Badge>
+              ) : isPcd ? (
                 <Badge variant="gold" size="sm">Cota PcD</Badge>
               ) : isNegro ? (
                 <Badge variant="purple" size="sm">Cota Negro</Badge>

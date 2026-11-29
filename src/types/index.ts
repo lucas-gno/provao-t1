@@ -32,12 +32,14 @@ export interface ComparativoPosicoes {
 
 export interface ConvocadoMaster {
   posicao_convocacao: number
+  posicao_oficial_cogep?: number
   pedido: number
   nome: string
   segmento: 'Ampla' | 'Negro' | 'PcD' | 'Negro e PcD'
   segment?: string
   condicao?: string
   slot_tipo: string
+  is_cotista_na_ampla?: boolean
   data_nascimento?: string
   concurso: ConcursoScores
   provao: ProvaoData

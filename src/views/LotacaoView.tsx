@@ -19,6 +19,19 @@ export function LotacaoView() {
   const [selectedConvocado, setSelectedConvocado] = useState<ConvocadoMaster | null>(null)
   const [displayLimit, setDisplayLimit] = useState(40)
 
+  // Dynamic segment & quota counts
+  const counts = useMemo(() => {
+    let ampla = 0
+    let negro = 0
+    let pcd = 0
+    for (const c of convocados) {
+      if (c.slot_tipo?.includes('Ampla') || c.is_cotista_na_ampla || c.segmento === 'Ampla') ampla++
+      else if (c.slot_tipo?.includes('Negro') || (!c.is_cotista_na_ampla && c.segmento === 'Negro')) negro++
+      else if (c.slot_tipo?.includes('PcD') || (!c.is_cotista_na_ampla && (c.segmento === 'PcD' || c.segmento === 'Negro e PcD'))) pcd++
+    }
+    return { ampla, negro, pcd }
+  }, [convocados])
+
   // 1. Search filtering
   const searchedCandidates = useMemo(() => {
     return search(query)
@@ -28,9 +41,9 @@ export function LotacaoView() {
   const filteredCandidates = useMemo(() => {
     const list = searchedCandidates.filter((c) => {
       if (filter === 'all') return true
-      if (filter === 'ampla') return c.segmento === 'Ampla'
-      if (filter === 'negro') return c.segmento === 'Negro'
-      if (filter === 'pcd') return c.segmento === 'PcD' || c.segmento === 'Negro e PcD'
+      if (filter === 'ampla') return c.slot_tipo?.includes('Ampla') || c.is_cotista_na_ampla || c.segmento === 'Ampla'
+      if (filter === 'negro') return c.slot_tipo?.includes('Negro') || (!c.is_cotista_na_ampla && c.segmento === 'Negro')
+      if (filter === 'pcd') return c.slot_tipo?.includes('PcD') || (!c.is_cotista_na_ampla && (c.segmento === 'PcD' || c.segmento === 'Negro e PcD'))
       if (filter === 'up') return c.comparativo_posicoes.delta_vs_concurso > 0
       if (filter === 'down') return c.comparativo_posicoes.delta_vs_concurso < 0
       if (filter === 'equal') return c.comparativo_posicoes.delta_vs_concurso === 0
@@ -129,7 +142,7 @@ export function LotacaoView() {
             <span>Convocados</span>
           </div>
           <p className="text-xl font-extrabold text-ink mt-1 font-mono">562</p>
-          <p className="text-[10px] text-slate-400 mt-0.5">399 AC · 138 Cota · 25 PcD</p>
+          <p className="text-[10px] text-slate-400 mt-0.5">{counts.ampla} AC · {counts.negro} Cota · {counts.pcd} PcD</p>
         </div>
 
         <div className="bg-white/80 backdrop-blur-md rounded-2xl p-3.5 border border-slate-200/80 shadow-2xs">
@@ -232,7 +245,7 @@ export function LotacaoView() {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              Ampla (399)
+              Ampla ({counts.ampla})
             </button>
 
             <button
@@ -243,7 +256,7 @@ export function LotacaoView() {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              Cota Negro (138)
+              Cota Negro ({counts.negro})
             </button>
 
             <button
@@ -254,7 +267,7 @@ export function LotacaoView() {
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
               }`}
             >
-              Cota PcD (25)
+              Cota PcD ({counts.pcd})
             </button>
 
             <button
@@ -305,7 +318,7 @@ export function LotacaoView() {
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                Ampla (399)
+                Ampla ({counts.ampla})
               </button>
 
               <button
@@ -316,7 +329,7 @@ export function LotacaoView() {
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                Cota Negro (138)
+                Cota Negro ({counts.negro})
               </button>
 
               <button
@@ -327,7 +340,7 @@ export function LotacaoView() {
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                 }`}
               >
-                Cota PcD (25)
+                Cota PcD ({counts.pcd})
               </button>
             </div>
 

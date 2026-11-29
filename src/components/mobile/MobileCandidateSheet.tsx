@@ -47,9 +47,17 @@ export function MobileCandidateSheet({ convocado, onClose }: MobileCandidateShee
                 <span className="text-xl font-extrabold text-ink font-mono">
                   {c.posicao_convocacao}º Lugar
                 </span>
-                {isPcd && <Badge variant="gold">Cota PcD (5%)</Badge>}
-                {!isPcd && isNegro && <Badge variant="purple">Cota Negro (20%)</Badge>}
-                {!isPcd && !isNegro && <Badge variant="neutral">Ampla</Badge>}
+                {c.is_cotista_na_ampla ? (
+                  <Badge variant="teal" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
+                    Ampla (cotista pela nota)
+                  </Badge>
+                ) : isPcd ? (
+                  <Badge variant="gold">Cota PcD (5%)</Badge>
+                ) : isNegro ? (
+                  <Badge variant="purple">Cota Negro (20%)</Badge>
+                ) : (
+                  <Badge variant="neutral">Ampla</Badge>
+                )}
               </div>
               <h2 className="text-base font-bold text-ink mt-0.5">{c.nome}</h2>
               <p className="text-xs text-slate-500 font-mono">Inscrição nº {c.pedido}</p>

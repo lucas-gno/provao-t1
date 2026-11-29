@@ -153,9 +153,17 @@ export function DesktopDataGrid({
 
                   {/* Segmento */}
                   <td className="py-3 px-4">
-                    {isPcd && <Badge variant="gold" size="sm">Cota PcD (5%)</Badge>}
-                    {!isPcd && isNegro && <Badge variant="purple" size="sm">Cota Negro (20%)</Badge>}
-                    {!isPcd && !isNegro && <Badge variant="neutral" size="sm">Ampla</Badge>}
+                    {c.is_cotista_na_ampla ? (
+                      <Badge variant="teal" size="sm" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
+                        Ampla (cotista pela nota)
+                      </Badge>
+                    ) : isPcd ? (
+                      <Badge variant="gold" size="sm">Cota PcD (5%)</Badge>
+                    ) : isNegro ? (
+                      <Badge variant="purple" size="sm">Cota Negro (20%)</Badge>
+                    ) : (
+                      <Badge variant="neutral" size="sm">Ampla</Badge>
+                    )}
                   </td>
 
                   {/* Concurso */}

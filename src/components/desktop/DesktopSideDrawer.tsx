@@ -56,9 +56,17 @@ export function DesktopSideDrawer({
                 <span className="text-2xl font-black text-ink font-mono">
                   {c.posicao_convocacao}º Lugar
                 </span>
-                {isPcd && <Badge variant="gold">Cota PcD (5%)</Badge>}
-                {!isPcd && isNegro && <Badge variant="purple">Cota Negro (20%)</Badge>}
-                {!isPcd && !isNegro && <Badge variant="neutral">Ampla</Badge>}
+                {c.is_cotista_na_ampla ? (
+                  <Badge variant="teal" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
+                    Ampla (cotista pela nota)
+                  </Badge>
+                ) : isPcd ? (
+                  <Badge variant="gold">Cota PcD (5%)</Badge>
+                ) : isNegro ? (
+                  <Badge variant="purple">Cota Negro (20%)</Badge>
+                ) : (
+                  <Badge variant="neutral">Ampla</Badge>
+                )}
               </div>
               <h2 className="text-lg font-bold text-ink mt-1">{c.nome}</h2>
               <div className="flex items-center gap-2 text-xs text-slate-500 font-mono mt-0.5">
