@@ -121,8 +121,8 @@ export function DesktopDataGrid({
             {sorted.map((c) => {
               const delta = c.comparativo_posicoes.delta_vs_concurso
               const isSelected = selectedConvocado?.pedido === c.pedido
-              const isPcd = c.segmento === 'PcD' || c.segmento === 'Negro e PcD'
-              const isNegro = c.segmento === 'Negro'
+              const isPcd = c.slot_tipo.includes('PcD')
+              const isNegro = c.slot_tipo.includes('Negro')
 
               return (
                 <tr
@@ -153,11 +153,7 @@ export function DesktopDataGrid({
 
                   {/* Segmento */}
                   <td className="py-3 px-4">
-                    {c.is_cotista_na_ampla ? (
-                      <Badge variant="teal" size="sm" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
-                        Ampla (cotista pela nota)
-                      </Badge>
-                    ) : isPcd ? (
+                    {isPcd ? (
                       <Badge variant="gold" size="sm">Cota PcD (5%)</Badge>
                     ) : isNegro ? (
                       <Badge variant="purple" size="sm">Cota Negro (20%)</Badge>

@@ -561,12 +561,9 @@ export function SimuladorView() {
                     </thead>
                     <tbody className="divide-y divide-slate-100 font-sans">
                       {filteredQueue.slice(0, queueDisplayLimit).map((item) => {
-                        const isCotistaNaAmpla = item.isCotistaNaAmpla
-                        const isPcd = item.candidate.segment === 'PcD' || item.candidate.segment === 'Negro e PcD'
-                        const isNegro = item.candidate.segment === 'Negro'
-                        const rankDisplay = isCotistaNaAmpla
-                          ? `${item.candidate.ampla_pos}º Ampla`
-                          : isPcd
+                        const isPcd = item.slotType === 'PcD'
+                        const isNegro = item.slotType === 'Negro'
+                        const rankDisplay = isPcd
                           ? `${item.candidate.pcd_pos ?? item.candidate.rank_pcd}º PcD`
                           : isNegro
                           ? `${item.candidate.negro_pos ?? item.candidate.rank_negro}º Cota`
@@ -608,15 +605,7 @@ export function SimuladorView() {
 
                             {/* Segmento */}
                             <td className="py-2.5 px-4">
-                              {item.isCotistaNaAmpla ? (
-                                <Badge variant="teal" size="sm" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
-                                  Ampla (cotista pela nota)
-                                </Badge>
-                              ) : item.fromVacantQuota ? (
-                                <Badge variant="teal" size="sm" title={`Entraria pela ampla por falta de ${item.fromVacantQuota === 'Negro' ? 'PPP' : 'PcD'}`}>
-                                  {`Ampla (falta de ${item.fromVacantQuota === 'Negro' ? 'PPP' : 'PcD'})`}
-                                </Badge>
-                              ) : isPcd ? (
+                              {isPcd ? (
                                 <Badge variant="gold" size="sm">Cota PcD</Badge>
                               ) : isNegro ? (
                                 <Badge variant="purple" size="sm">Cota Negro</Badge>
@@ -667,8 +656,8 @@ export function SimuladorView() {
               {isMobile && (
                 <div className="space-y-2">
                   {filteredQueue.slice(0, queueDisplayLimit).map((item) => {
-                    const isPcd = item.candidate.segment === 'PcD' || item.candidate.segment === 'Negro e PcD'
-                    const isNegro = item.candidate.segment === 'Negro'
+                    const isPcd = item.slotType === 'PcD'
+                    const isNegro = item.slotType === 'Negro'
                     const rankDisplay = isPcd
                       ? `${item.candidate.pcd_pos ?? item.candidate.rank_pcd}º PcD`
                       : isNegro
@@ -709,11 +698,7 @@ export function SimuladorView() {
                                 <span className="text-[11px] font-mono text-slate-400">
                                   #{item.candidate.pedido}
                                 </span>
-                                {item.isCotistaNaAmpla ? (
-                                  <Badge variant="teal" size="sm">Ampla (cotista)</Badge>
-                                ) : item.fromVacantQuota ? (
-                                  <Badge variant="teal" size="sm">{`Ampla (${item.fromVacantQuota === 'Negro' ? 'PPP' : 'PcD'})`}</Badge>
-                                ) : isPcd ? (
+                                {isPcd ? (
                                   <Badge variant="gold" size="sm">PcD</Badge>
                                 ) : isNegro ? (
                                   <Badge variant="purple" size="sm">Negro</Badge>

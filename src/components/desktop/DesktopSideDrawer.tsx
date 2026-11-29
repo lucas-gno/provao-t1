@@ -36,8 +36,8 @@ export function DesktopSideDrawer({
 
   if (!convocado) return null
   const c = convocado
-  const isPcd = c.segmento === 'PcD' || c.segmento === 'Negro e PcD'
-  const isNegro = c.segmento === 'Negro'
+  const isPcd = c.slot_tipo.includes('PcD')
+  const isNegro = c.slot_tipo.includes('Negro')
 
   return (
     <AnimatePresence>
@@ -56,11 +56,7 @@ export function DesktopSideDrawer({
                 <span className="text-2xl font-black text-ink font-mono">
                   {c.posicao_convocacao}º Lugar
                 </span>
-                {c.is_cotista_na_ampla ? (
-                  <Badge variant="teal" title="Cotista com nota de ampla concorreu na ampla sem consumir cota (Edital 5.2.6)">
-                    Ampla (cotista pela nota)
-                  </Badge>
-                ) : isPcd ? (
+                {isPcd ? (
                   <Badge variant="gold">Cota PcD (5%)</Badge>
                 ) : isNegro ? (
                   <Badge variant="purple">Cota Negro (20%)</Badge>
