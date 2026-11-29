@@ -159,18 +159,6 @@ export function DesktopSideDrawer({
                   <span className="text-slate-500">Discursiva:</span>
                   <strong className="font-mono">{c.concurso.discursiva.toFixed(2)} pts</strong>
                 </div>
-                {c.concurso.lingua_portuguesa !== undefined && (
-                  <div className="flex justify-between p-2.5 rounded-xl bg-slate-50">
-                    <span className="text-slate-500">Língua Portuguesa:</span>
-                    <strong className="font-mono">{c.concurso.lingua_portuguesa}</strong>
-                  </div>
-                )}
-                {c.concurso.raciocinio_logico !== undefined && (
-                  <div className="flex justify-between p-2.5 rounded-xl bg-slate-50">
-                    <span className="text-slate-500">Raciocínio Lógico:</span>
-                    <strong className="font-mono">{c.concurso.raciocinio_logico}</strong>
-                  </div>
-                )}
               </div>
             </div>
 
