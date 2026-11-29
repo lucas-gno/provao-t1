@@ -209,13 +209,13 @@ export function LotacaoView() {
           )}
         </div>
 
-        {/* Filter Controls - Symmetrical and Cleanly Aligned */}
-        <div className="space-y-1.5 pt-1">
-          {/* Row 1: Segment Filters */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-xs font-semibold">
+        {/* On Desktop: Sleek single-line filter toolbar (original design) */}
+        {!isMobile && (
+          <div className="flex items-center gap-1.5 text-xs">
+            <span className="text-slate-400 text-[11px] font-semibold mr-1">Filtrar:</span>
             <button
               onClick={() => setFilter('all')}
-              className={`py-2 px-3 rounded-xl transition-all ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors shrink-0 ${
                 filter === 'all'
                   ? 'bg-sea text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -226,7 +226,7 @@ export function LotacaoView() {
 
             <button
               onClick={() => setFilter('ampla')}
-              className={`py-2 px-3 rounded-xl transition-all ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors shrink-0 ${
                 filter === 'ampla'
                   ? 'bg-sea text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -237,7 +237,7 @@ export function LotacaoView() {
 
             <button
               onClick={() => setFilter('negro')}
-              className={`py-2 px-3 rounded-xl transition-all ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors shrink-0 ${
                 filter === 'negro'
                   ? 'bg-sea text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -248,7 +248,7 @@ export function LotacaoView() {
 
             <button
               onClick={() => setFilter('pcd')}
-              className={`py-2 px-3 rounded-xl transition-all ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors shrink-0 ${
                 filter === 'pcd'
                   ? 'bg-sea text-white shadow-2xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
@@ -256,35 +256,109 @@ export function LotacaoView() {
             >
               Cota PcD (25)
             </button>
-          </div>
 
-          {/* Row 2: Movement Filters */}
-          <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
             <button
               onClick={() => setFilter(filter === 'up' ? 'all' : 'up')}
-              className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors shrink-0 ${
                 filter === 'up'
                   ? 'bg-emerald-700 text-white shadow-2xs'
                   : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
               }`}
             >
-              <TrendingUp className="w-3.5 h-3.5" />
-              <span>Subiram (+)</span>
+              Subiram (+)
             </button>
 
             <button
               onClick={() => setFilter(filter === 'down' ? 'all' : 'down')}
-              className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-xl font-medium transition-colors shrink-0 ${
                 filter === 'down'
                   ? 'bg-rose-700 text-white shadow-2xs'
                   : 'bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200'
               }`}
             >
-              <TrendingDown className="w-3.5 h-3.5" />
-              <span>Desceram (-)</span>
+              Desceram (-)
             </button>
           </div>
-        </div>
+        )}
+
+        {/* On Mobile: Symmetrical 2-row layout */}
+        {isMobile && (
+          <div className="space-y-1.5 pt-1">
+            {/* Row 1: Segment Filters */}
+            <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
+              <button
+                onClick={() => setFilter('all')}
+                className={`py-2 px-3 rounded-xl transition-all ${
+                  filter === 'all'
+                    ? 'bg-sea text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                Todos ({convocados.length})
+              </button>
+
+              <button
+                onClick={() => setFilter('ampla')}
+                className={`py-2 px-3 rounded-xl transition-all ${
+                  filter === 'ampla'
+                    ? 'bg-sea text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                Ampla (399)
+              </button>
+
+              <button
+                onClick={() => setFilter('negro')}
+                className={`py-2 px-3 rounded-xl transition-all ${
+                  filter === 'negro'
+                    ? 'bg-sea text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                Cota Negro (138)
+              </button>
+
+              <button
+                onClick={() => setFilter('pcd')}
+                className={`py-2 px-3 rounded-xl transition-all ${
+                  filter === 'pcd'
+                    ? 'bg-sea text-white shadow-2xs'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                }`}
+              >
+                Cota PcD (25)
+              </button>
+            </div>
+
+            {/* Row 2: Movement Filters */}
+            <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
+              <button
+                onClick={() => setFilter(filter === 'up' ? 'all' : 'up')}
+                className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                  filter === 'up'
+                    ? 'bg-emerald-700 text-white shadow-2xs'
+                    : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200'
+                }`}
+              >
+                <TrendingUp className="w-3.5 h-3.5" />
+                <span>Subiram (+)</span>
+              </button>
+
+              <button
+                onClick={() => setFilter(filter === 'down' ? 'all' : 'down')}
+                className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+                  filter === 'down'
+                    ? 'bg-rose-700 text-white shadow-2xs'
+                    : 'bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200'
+                }`}
+              >
+                <TrendingDown className="w-3.5 h-3.5" />
+                <span>Desceram (-)</span>
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Results Header */}

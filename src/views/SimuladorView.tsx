@@ -26,8 +26,8 @@ export function SimuladorView() {
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCandidate, setSelectedCandidate] = useState<T2Candidate | null>(null)
-  const [t2Size, setT2Size] = useState<number>(816)
-  const [provaoScore, setProvaoScore] = useState<number>(92.0)
+  const [t2Size, setT2Size] = useState<number>(500)
+  const [provaoScore, setProvaoScore] = useState<number>(91.6)
   const [activeTooltip, setActiveTooltip] = useState<'pos' | 'slot' | null>(null)
   const [queueDisplayLimit, setQueueDisplayLimit] = useState<number>(50)
   const [queueFilter, setQueueFilter] = useState<'all' | 'ampla' | 'negro' | 'pcd'>('all')
@@ -80,14 +80,14 @@ export function SimuladorView() {
   const t2Presets = [
     { label: '500 vagas', value: 500 },
     { label: '750 vagas', value: 750 },
-    { label: '816 vagas (Total T1)', value: 816 },
+    { label: '816 vagas', value: 816 },
     { label: '1000 vagas', value: 1000 },
   ]
 
   const provaoPresets = [
     { label: 'Corte (70)', value: 70 },
     { label: 'Mediano (85)', value: 85 },
-    { label: 'Média T1 (92.0)', value: 92.0 },
+    { label: 'Média T1 (91.6)', value: 91.6 },
     { label: 'Destaque (98)', value: 98 },
     { label: 'Gabarito (100)', value: 100 },
   ]
@@ -464,284 +464,286 @@ export function SimuladorView() {
               </p>
             </div>
           )}
+
+          {/* DYNAMIC T2 LOTATION QUEUE (Requested by user) - Only rendered when candidate is called */}
+          {simulation.isCalled && (
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2">
+                    <ListOrdered className="w-5 h-5 text-sea" />
+                    <h2 className="text-lg font-bold text-ink">
+                      Fila de Escolha de Vagas na T2 ({t2Size} Vagas)
+                    </h2>
+                  </div>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Ordem de chamada alternando Ampla, Cota Negro e PcD. Todos na média histórica (91.6 pts), variando apenas o candidato pesquisado.
+                  </p>
+                </div>
+
+                {/* Quick Segment Filter inside the Queue */}
+                <div className="flex items-center gap-1.5 self-start sm:self-center text-xs">
+                  <button
+                    onClick={() => setQueueFilter('all')}
+                    className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                      queueFilter === 'all'
+                        ? 'bg-sea text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Todos ({simulatedQueue.length})
+                  </button>
+                  <button
+                    onClick={() => setQueueFilter('ampla')}
+                    className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                      queueFilter === 'ampla'
+                        ? 'bg-sea text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Ampla ({simulatedQueue.filter((s) => s.slotType === 'Ampla').length})
+                  </button>
+                  <button
+                    onClick={() => setQueueFilter('negro')}
+                    className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                      queueFilter === 'negro'
+                        ? 'bg-sea text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    Cota Negro ({simulatedQueue.filter((s) => s.slotType === 'Negro').length})
+                  </button>
+                  <button
+                    onClick={() => setQueueFilter('pcd')}
+                    className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
+                      queueFilter === 'pcd'
+                        ? 'bg-sea text-white'
+                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    }`}
+                  >
+                    PcD ({simulatedQueue.filter((s) => s.slotType === 'PcD').length})
+                  </button>
+                </div>
+              </div>
+
+              {/* Desktop Table View */}
+              {!isMobile && (
+                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                  <table className="w-full text-left border-collapse text-xs">
+                    <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
+                      <tr>
+                        <th className="py-3 px-4 w-20">Slot</th>
+                        <th className="py-3 px-4">Candidato</th>
+                        <th className="py-3 px-4 w-32">Segmento</th>
+                        <th className="py-3 px-4 text-right w-28">Concurso</th>
+                        <th className="py-3 px-4 text-right w-28">Provão</th>
+                        <th className="py-3 px-4 text-center w-28">Movimento</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 font-sans">
+                      {filteredQueue.slice(0, queueDisplayLimit).map((item) => {
+                        const isPcd = item.candidate.segment === 'PcD' || item.candidate.segment === 'Negro e PcD'
+                        const isNegro = item.candidate.segment === 'Negro'
+                        const rankDisplay = isPcd
+                          ? `${item.candidate.pcd_pos ?? item.candidate.rank_pcd}º PcD`
+                          : isNegro
+                          ? `${item.candidate.negro_pos ?? item.candidate.rank_negro}º Cota`
+                          : `${item.candidate.ampla_pos}º Ampla`
+
+                        return (
+                          <tr
+                            key={item.slot + '-' + item.candidate.pedido}
+                            id={`t2-slot-${item.slot}`}
+                            className={`transition-colors ${
+                              item.isTarget
+                                ? 'bg-emerald-50/90 font-bold border-l-4 border-l-sea'
+                                : 'hover:bg-slate-50/60'
+                            }`}
+                          >
+                            {/* Slot */}
+                            <td className="py-2.5 px-4 font-mono font-bold text-ink">
+                              <span className={`inline-flex items-center justify-center w-8 h-8 rounded-lg ${
+                                item.isTarget ? 'bg-sea text-white' : 'bg-slate-100 text-slate-800'
+                              }`}>
+                                {item.slot}º
+                              </span>
+                            </td>
+
+                            {/* Nome & Inscrição */}
+                            <td className="py-2.5 px-4">
+                              <div className="flex items-center gap-2">
+                                <span className="font-semibold text-ink">{item.candidate.name}</span>
+                                {item.isTarget && (
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sea text-white uppercase tracking-wider">
+                                    Você
+                                  </span>
+                                )}
+                              </div>
+                              <span className="text-[11px] font-mono text-slate-400">
+                                Inscrição: #{item.candidate.pedido}
+                              </span>
+                            </td>
+
+                            {/* Segmento */}
+                            <td className="py-2.5 px-4">
+                              {isPcd ? (
+                                <Badge variant="gold" size="sm">Cota PcD</Badge>
+                              ) : isNegro ? (
+                                <Badge variant="purple" size="sm">Cota Negro</Badge>
+                              ) : (
+                                <Badge variant="neutral" size="sm">Ampla</Badge>
+                              )}
+                            </td>
+
+                            {/* Concurso */}
+                            <td className="py-2.5 px-4 text-right font-mono font-medium text-slate-700">
+                              <div>{item.candidate.score_concurso.toFixed(2)}</div>
+                              <span className="text-[10px] text-slate-400">{rankDisplay}</span>
+                            </td>
+
+                            {/* Provão */}
+                            <td className="py-2.5 px-4 text-right font-mono font-bold text-sea">
+                              <div>{item.provaoScore.toFixed(1)}</div>
+                              <span className="text-[10px] text-slate-400">/ 100 pts</span>
+                            </td>
+
+                            {/* Movimento */}
+                            <td className="py-2.5 px-4 text-center">
+                              {item.deltaVsBase > 0 && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                                  <TrendingUp className="w-3 h-3" /> +{item.deltaVsBase}
+                                </span>
+                              )}
+                              {item.deltaVsBase < 0 && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
+                                  <TrendingDown className="w-3 h-3" /> {item.deltaVsBase}
+                                </span>
+                              )}
+                              {item.deltaVsBase === 0 && (
+                                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200">
+                                  <Minus className="w-3 h-3" /> 0
+                                </span>
+                              )}
+                            </td>
+                          </tr>
+                        )
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+
+              {/* Mobile Cards View */}
+              {isMobile && (
+                <div className="space-y-2">
+                  {filteredQueue.slice(0, queueDisplayLimit).map((item) => {
+                    const isPcd = item.candidate.segment === 'PcD' || item.candidate.segment === 'Negro e PcD'
+                    const isNegro = item.candidate.segment === 'Negro'
+                    const rankDisplay = isPcd
+                      ? `${item.candidate.pcd_pos ?? item.candidate.rank_pcd}º PcD`
+                      : isNegro
+                      ? `${item.candidate.negro_pos ?? item.candidate.rank_negro}º Cota`
+                      : `${item.candidate.ampla_pos}º Ampla`
+
+                    return (
+                      <div
+                        key={item.slot + '-' + item.candidate.pedido}
+                        id={`t2-slot-${item.slot}`}
+                        className={`p-3 rounded-xl border transition-all ${
+                          item.isTarget
+                            ? 'bg-emerald-50/90 border-sea border-2 shadow-xs'
+                            : 'bg-white/90 border-slate-200/80'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2.5">
+                          {/* Left: Slot & Details */}
+                          <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                            <div className={`flex flex-col items-center justify-center w-10 h-10 rounded-lg shrink-0 font-mono font-bold text-xs ${
+                              item.isTarget ? 'bg-sea text-white' : 'bg-slate-100 text-slate-800'
+                            }`}>
+                              {item.slot}º
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <h3 className="text-sm font-bold text-ink truncate">
+                                  {item.candidate.name}
+                                </h3>
+                                {item.isTarget && (
+                                  <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-sea text-white uppercase tracking-wider shrink-0">
+                                    Você
+                                  </span>
+                                )}
+                              </div>
+                              <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                                <span className="text-[11px] font-mono text-slate-400">
+                                  #{item.candidate.pedido}
+                                </span>
+                                {isPcd ? (
+                                  <Badge variant="gold" size="sm">PcD</Badge>
+                                ) : isNegro ? (
+                                  <Badge variant="purple" size="sm">Negro</Badge>
+                                ) : (
+                                  <Badge variant="neutral" size="sm">Ampla</Badge>
+                                )}
+                                <span className="text-[10px] text-slate-400 font-mono">
+                                  {rankDisplay}
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Right: Provão and Movement */}
+                          <div className="flex flex-col items-end shrink-0 text-right pl-2">
+                            <div className="flex items-baseline gap-1">
+                              <span className="text-sm font-bold text-sea font-mono">
+                                {item.provaoScore.toFixed(1)}
+                              </span>
+                              <span className="text-[10px] text-slate-400 font-mono">pts</span>
+                            </div>
+                            <span className="text-[10px] text-slate-400 -mt-0.5 mb-0.5">Provão</span>
+
+                            <div>
+                              {item.deltaVsBase > 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200">
+                                  <TrendingUp className="w-2.5 h-2.5" /> +{item.deltaVsBase}
+                                </span>
+                              )}
+                              {item.deltaVsBase < 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md border border-rose-200">
+                                  <TrendingDown className="w-2.5 h-2.5" /> {item.deltaVsBase}
+                                </span>
+                              )}
+                              {item.deltaVsBase === 0 && (
+                                <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded-md border border-slate-200">
+                                  <Minus className="w-2.5 h-2.5" /> 0
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )
+                  })}
+                </div>
+              )}
+
+              {/* Load More Button */}
+              {queueDisplayLimit < filteredQueue.length && (
+                <div className="text-center pt-2">
+                  <button
+                    onClick={() => setQueueDisplayLimit((prev) => Math.min(prev + 60, filteredQueue.length))}
+                    className="px-5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+                  >
+                    <span>Carregar mais vagas ({queueDisplayLimit} de {filteredQueue.length})</span>
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
         </div>
       )}
-
-      {/* DYNAMIC T2 LOTATION QUEUE (Requested by user) */}
-      <div className="bg-white rounded-2xl p-4 sm:p-6 border border-slate-200 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-          <div className="space-y-0.5">
-            <div className="flex items-center gap-2">
-              <ListOrdered className="w-5 h-5 text-sea" />
-              <h2 className="text-lg font-bold text-ink">
-                Fila de Escolha de Vagas na T2 ({t2Size} Vagas)
-              </h2>
-            </div>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Ordem de chamada alternando Ampla, Cota Negro e PcD. Todos na média histórica (92.0 pts), variando apenas o candidato pesquisado.
-            </p>
-          </div>
-
-          {/* Quick Segment Filter inside the Queue */}
-          <div className="flex items-center gap-1.5 self-start sm:self-center text-xs">
-            <button
-              onClick={() => setQueueFilter('all')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                queueFilter === 'all'
-                  ? 'bg-sea text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Todos ({simulatedQueue.length})
-            </button>
-            <button
-              onClick={() => setQueueFilter('ampla')}
-              className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                queueFilter === 'ampla'
-                  ? 'bg-sea text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Ampla
-            </button>
-            <button
-              onClick={() => setQueueFilter('negro')}
-              className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                queueFilter === 'negro'
-                  ? 'bg-sea text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              Cota Negro
-            </button>
-            <button
-              onClick={() => setQueueFilter('pcd')}
-              className={`px-2.5 py-1.5 rounded-lg font-semibold transition-all cursor-pointer ${
-                queueFilter === 'pcd'
-                  ? 'bg-sea text-white'
-                  : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-              }`}
-            >
-              PcD
-            </button>
-          </div>
-        </div>
-
-        {/* Desktop Table View */}
-        {!isMobile && (
-          <div className="overflow-x-auto rounded-xl border border-slate-200">
-            <table className="w-full text-left border-collapse text-xs">
-              <thead className="bg-slate-50/80 border-b border-slate-200 text-slate-500 uppercase tracking-wider text-[11px]">
-                <tr>
-                  <th className="py-3 px-4 w-20">Slot</th>
-                  <th className="py-3 px-4">Candidato</th>
-                  <th className="py-3 px-4 w-32">Segmento</th>
-                  <th className="py-3 px-4 text-right w-28">Concurso</th>
-                  <th className="py-3 px-4 text-right w-28">Provão</th>
-                  <th className="py-3 px-4 text-center w-28">Movimento</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 font-sans">
-                {filteredQueue.slice(0, queueDisplayLimit).map((item) => {
-                  const isPcd = item.candidate.segment === 'PcD' || item.candidate.segment === 'Negro e PcD'
-                  const isNegro = item.candidate.segment === 'Negro'
-                  const rankDisplay = isPcd
-                    ? `${item.candidate.pcd_pos ?? item.candidate.rank_pcd}º PcD`
-                    : isNegro
-                    ? `${item.candidate.negro_pos ?? item.candidate.rank_negro}º Cota`
-                    : `${item.candidate.ampla_pos}º Ampla`
-
-                  return (
-                    <tr
-                      key={item.slot + '-' + item.candidate.pedido}
-                      id={`t2-slot-${item.slot}`}
-                      className={`transition-colors ${
-                        item.isTarget
-                          ? 'bg-emerald-50/90 font-bold border-l-4 border-l-sea'
-                          : 'hover:bg-slate-50/60'
-                      }`}
-                    >
-                      {/* Slot */}
-                      <td className="py-2.5 px-4 font-mono font-bold text-ink">
-                        <span className={`inline-flex items-center justify-center w-8 h-8 rounded-lg ${
-                          item.isTarget ? 'bg-sea text-white' : 'bg-slate-100 text-slate-800'
-                        }`}>
-                          {item.slot}º
-                        </span>
-                      </td>
-
-                      {/* Nome & Inscrição */}
-                      <td className="py-2.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="font-semibold text-ink">{item.candidate.name}</span>
-                          {item.isTarget && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sea text-white uppercase tracking-wider">
-                              Você
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-[11px] font-mono text-slate-400">
-                          Inscrição: #{item.candidate.pedido}
-                        </span>
-                      </td>
-
-                      {/* Segmento */}
-                      <td className="py-2.5 px-4">
-                        {isPcd ? (
-                          <Badge variant="gold" size="sm">Cota PcD</Badge>
-                        ) : isNegro ? (
-                          <Badge variant="purple" size="sm">Cota Negro</Badge>
-                        ) : (
-                          <Badge variant="neutral" size="sm">Ampla</Badge>
-                        )}
-                      </td>
-
-                      {/* Concurso */}
-                      <td className="py-2.5 px-4 text-right font-mono font-medium text-slate-700">
-                        <div>{item.candidate.score_concurso.toFixed(2)}</div>
-                        <span className="text-[10px] text-slate-400">{rankDisplay}</span>
-                      </td>
-
-                      {/* Provão */}
-                      <td className="py-2.5 px-4 text-right font-mono font-bold text-sea">
-                        <div>{item.provaoScore.toFixed(1)}</div>
-                        <span className="text-[10px] text-slate-400">/ 100 pts</span>
-                      </td>
-
-                      {/* Movimento */}
-                      <td className="py-2.5 px-4 text-center">
-                        {item.deltaVsBase > 0 && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
-                            <TrendingUp className="w-3 h-3" /> +{item.deltaVsBase}
-                          </span>
-                        )}
-                        {item.deltaVsBase < 0 && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 bg-rose-50 px-2 py-0.5 rounded-full border border-rose-200">
-                            <TrendingDown className="w-3 h-3" /> {item.deltaVsBase}
-                          </span>
-                        )}
-                        {item.deltaVsBase === 0 && (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full border border-slate-200">
-                            <Minus className="w-3 h-3" /> 0
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* Mobile Cards View */}
-        {isMobile && (
-          <div className="space-y-2">
-            {filteredQueue.slice(0, queueDisplayLimit).map((item) => {
-              const isPcd = item.candidate.segment === 'PcD' || item.candidate.segment === 'Negro e PcD'
-              const isNegro = item.candidate.segment === 'Negro'
-              const rankDisplay = isPcd
-                ? `${item.candidate.pcd_pos ?? item.candidate.rank_pcd}º PcD`
-                : isNegro
-                ? `${item.candidate.negro_pos ?? item.candidate.rank_negro}º Cota`
-                : `${item.candidate.ampla_pos}º Ampla`
-
-              return (
-                <div
-                  key={item.slot + '-' + item.candidate.pedido}
-                  id={`t2-slot-${item.slot}`}
-                  className={`p-3 rounded-xl border transition-all ${
-                    item.isTarget
-                      ? 'bg-emerald-50/90 border-sea border-2 shadow-xs'
-                      : 'bg-white/90 border-slate-200/80'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-2.5">
-                    {/* Left: Slot & Details */}
-                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                      <div className={`flex flex-col items-center justify-center w-10 h-10 rounded-lg shrink-0 font-mono font-bold text-xs ${
-                        item.isTarget ? 'bg-sea text-white' : 'bg-slate-100 text-slate-800'
-                      }`}>
-                        {item.slot}º
-                      </div>
-
-                      <div className="min-w-0 flex-1">
-                        <div className="flex items-center gap-1.5">
-                          <h3 className="text-sm font-bold text-ink truncate">
-                            {item.candidate.name}
-                          </h3>
-                          {item.isTarget && (
-                            <span className="px-1.5 py-0.2 rounded-full text-[9px] font-bold bg-sea text-white uppercase tracking-wider shrink-0">
-                              Você
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-1 mt-0.5">
-                          <span className="text-[11px] font-mono text-slate-400">
-                            #{item.candidate.pedido}
-                          </span>
-                          {isPcd ? (
-                            <Badge variant="gold" size="sm">PcD</Badge>
-                          ) : isNegro ? (
-                            <Badge variant="purple" size="sm">Negro</Badge>
-                          ) : (
-                            <Badge variant="neutral" size="sm">Ampla</Badge>
-                          )}
-                          <span className="text-[10px] text-slate-400 font-mono">
-                            {rankDisplay}
-                          </span>
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Right: Provão and Movement */}
-                    <div className="flex flex-col items-end shrink-0 text-right pl-2">
-                      <div className="flex items-baseline gap-1">
-                        <span className="text-sm font-bold text-sea font-mono">
-                          {item.provaoScore.toFixed(1)}
-                        </span>
-                        <span className="text-[10px] text-slate-400 font-mono">pts</span>
-                      </div>
-                      <span className="text-[10px] text-slate-400 -mt-0.5 mb-0.5">Provão</span>
-
-                      <div>
-                        {item.deltaVsBase > 0 && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded-md border border-emerald-200">
-                            <TrendingUp className="w-2.5 h-2.5" /> +{item.deltaVsBase}
-                          </span>
-                        )}
-                        {item.deltaVsBase < 0 && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-bold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-md border border-rose-200">
-                            <TrendingDown className="w-2.5 h-2.5" /> {item.deltaVsBase}
-                          </span>
-                        )}
-                        {item.deltaVsBase === 0 && (
-                          <span className="inline-flex items-center gap-0.5 text-[10px] font-medium text-slate-400 bg-slate-50 px-1.5 py-0.5 rounded-md border border-slate-200">
-                            <Minus className="w-2.5 h-2.5" /> 0
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )
-            })}
-          </div>
-        )}
-
-        {/* Load More Button */}
-        {queueDisplayLimit < filteredQueue.length && (
-          <div className="text-center pt-2">
-            <button
-              onClick={() => setQueueDisplayLimit((prev) => Math.min(prev + 60, filteredQueue.length))}
-              className="px-5 py-2.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
-            >
-              <span>Carregar mais vagas ({queueDisplayLimit} de {filteredQueue.length})</span>
-              <ChevronDown className="w-4 h-4" />
-            </button>
-          </div>
-        )}
-      </div>
     </div>
   )
 }

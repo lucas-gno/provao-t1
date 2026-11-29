@@ -60,13 +60,14 @@ export function FunilView() {
             <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
               Etapa 1 · Matrícula CFP
             </span>
-            <p className="text-2xl font-black text-ink font-mono">815</p>
-            <p className="text-xs font-bold text-slate-700">Convocados Inicialmente</p>
+            <p className="text-2xl font-black text-ink font-mono">840</p>
+            <p className="text-xs font-bold text-slate-700">Convocados Efetivos</p>
             <div className="pt-2 mt-2 border-t border-slate-100 text-[11px] text-slate-500 space-y-0.5">
               <p>• 500 Vagas Imediatas</p>
               <p>• 261 Cadastro de Reserva</p>
               <p>• 54 Chamada Complementar</p>
-              <p className="text-rose-700 font-bold">• 92 Evasões (11.29%)</p>
+              <p>• 25 Entrantes (atos suplementares)</p>
+              <p className="text-rose-700 font-bold">• 91 Evasões/Desistências (10.8%)</p>
             </div>
           </div>
 
