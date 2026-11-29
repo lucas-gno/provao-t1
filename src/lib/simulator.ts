@@ -131,3 +131,118 @@ export function simulateT2(
     diagnostico,
   }
 }
+
+export interface T2SimulatedSlot {
+  slot: number
+  slotType: 'Ampla' | 'Negro' | 'PcD'
+  candidate: T2Candidate
+  provaoScore: number
+  simulatedScore: number
+  deltaVsBase: number
+  isTarget: boolean
+}
+
+export function buildT2SimulatedQueue(
+  allCandidates: T2Candidate[],
+  t2Size: number = 816,
+  targetCandidate: T2Candidate | null = null,
+  provaoScore: number = 92.0
+): T2SimulatedSlot[] {
+  const BASELINE_PROVAO = 92.0
+  const nonSubJudice = allCandidates.filter((c) => c.condition !== 'Sub judice')
+
+  const getPools = (targetPed: number | null, score: number) => {
+    const scored = nonSubJudice.map((c) => {
+      const isTarget = targetPed !== null && c.pedido === targetPed
+      const pr = isTarget ? score : BASELINE_PROVAO
+      const simScore = Number((c.score_concurso + pr / 15.0).toFixed(4))
+      return { candidate: c, simScore, provao: pr, isTarget }
+    })
+
+    const ampla = scored
+      .filter((x) => x.candidate.ampla_pos != null)
+      .sort((a, b) => b.simScore - a.simScore || a.candidate.rank_geral - b.candidate.rank_geral)
+
+    const negro = scored
+      .filter((x) => x.candidate.segment === 'Negro' && x.candidate.negro_pos != null)
+      .sort((a, b) => b.simScore - a.simScore || a.candidate.rank_geral - b.candidate.rank_geral)
+
+    const pcd = scored
+      .filter((x) => (x.candidate.segment === 'PcD' || x.candidate.segment === 'Negro e PcD') && x.candidate.pcd_pos != null)
+      .sort((a, b) => b.simScore - a.simScore || a.candidate.rank_geral - b.candidate.rank_geral)
+
+    return { ampla, negro, pcd }
+  }
+
+  // 1. Calculate baseline slots for everyone in the pool
+  const basePools = getPools(null, BASELINE_PROVAO)
+  const baseSlotMap = new Map<number, number>()
+  {
+    let aIdx = 0
+    let nIdx = 0
+    let pIdx = 0
+    const maxScan = Math.max(t2Size, 1477)
+    for (let slot = 1; slot <= maxScan; slot++) {
+      const isNegro = slot % 5 === 3 || slot % 5 === 8
+      const isPcd = (slot <= 205 && slot % 20 === 5) || (slot > 205 && (slot - 4) % 20 === 0)
+      if (isPcd && pIdx < basePools.pcd.length) {
+        baseSlotMap.set(basePools.pcd[pIdx].candidate.pedido, slot)
+        pIdx++
+      } else if (isNegro && nIdx < basePools.negro.length) {
+        baseSlotMap.set(basePools.negro[nIdx].candidate.pedido, slot)
+        nIdx++
+      } else if (aIdx < basePools.ampla.length) {
+        baseSlotMap.set(basePools.ampla[aIdx].candidate.pedido, slot)
+        aIdx++
+      } else {
+        break
+      }
+    }
+  }
+
+  // 2. Active simulated pools with targetCandidate's provaoScore
+  const activePools = getPools(targetCandidate ? targetCandidate.pedido : null, provaoScore)
+
+  const slots: T2SimulatedSlot[] = []
+  let aIdx = 0
+  let nIdx = 0
+  let pIdx = 0
+
+  for (let slot = 1; slot <= t2Size; slot++) {
+    const isNegro = slot % 5 === 3 || slot % 5 === 8
+    const isPcd = (slot <= 205 && slot % 20 === 5) || (slot > 205 && (slot - 4) % 20 === 0)
+    let cData: { candidate: T2Candidate; simScore: number; provao: number; isTarget: boolean } | null = null
+    let slotType: 'Ampla' | 'Negro' | 'PcD' = 'Ampla'
+
+    if (isPcd && pIdx < activePools.pcd.length) {
+      cData = activePools.pcd[pIdx]
+      pIdx++
+      slotType = 'PcD'
+    } else if (isNegro && nIdx < activePools.negro.length) {
+      cData = activePools.negro[nIdx]
+      nIdx++
+      slotType = 'Negro'
+    } else if (aIdx < activePools.ampla.length) {
+      cData = activePools.ampla[aIdx]
+      aIdx++
+      slotType = 'Ampla'
+    } else {
+      break
+    }
+
+    const baseSlot = baseSlotMap.get(cData.candidate.pedido) ?? slot
+    const delta = baseSlot - slot
+
+    slots.push({
+      slot,
+      slotType,
+      candidate: cData.candidate,
+      provaoScore: cData.provao,
+      simulatedScore: cData.simScore,
+      deltaVsBase: delta,
+      isTarget: cData.isTarget,
+    })
+  }
+
+  return slots
+}
