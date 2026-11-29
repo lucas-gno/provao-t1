@@ -1,102 +1,181 @@
-# Mesmo Barco · Provão T1 🚢⚓
+<br />
+<div align="center">
+  <a href="https://github.com/lucas-gno/provao-t1">
+    <img src="public/logo-t1.png" alt="Mesmo Barco · Provão T1" width="180">
+  </a>
 
-> **Auditoria Forense, Engenharia Reversa e Projeção da Lotação da Turma 1 da Polícia Civil do Estado do Ceará (Edital 01/2025 - Investigador de Polícia)**
+<h3 align="center">Mesmo Barco · Provão T1</h3>
 
-Aplicativo web independente, de alta fidelidade e com suporte dedicado para **Mobile** e **Desktop**, criado por **Lucas Galdino** para a comunidade **Mesmo Barco**.
+  <p align="center">
+    Auditoria forense da classificação final e simulação preditiva de lotação para a Polícia Civil do Estado do Ceará (Edital 01/2025)
+    <br />
+    <a href="https://lucas-gno.github.io/provao-t1/"><strong>Acessar o aplicativo em produção</strong></a>
+    <br />
+    <br />
+  </p>
+</div>
 
----
+## Sobre o projeto
 
-## 🎯 Por que este projeto existe?
+O **Mesmo Barco · Provão T1** é uma plataforma analítica desenvolvida para auditar a ordem de convocação para escolha de lotação da Turma 1 (T1) e simular cenários de lotação para a Turma 2 (T2) do concurso de Oficial Investigador de Polícia da PC-CE (Edital 01/2025).
 
-Após o término do Curso de Formação Profissional (CFP) da **Turma 1 (T1)** e a realização do Provão da AESP, os candidatos e a futura **Turma 2 (T2)** ficaram sem entender como foi calculada a classificação oficial para a convocação de escolha de lotação.
+Após a conclusão do Curso de Formação Profissional (CFP) da Turma 1 na Academia Estadual de Segurança Pública (AESP), a publicação dos atos de convocação para escolha de vagas pela COGEP/SSPDS gerou incertezas entre os candidatos devido à ausência de memória de cálculo detalhada. Questões sobre o peso do Provão frente à nota do concurso e o funcionamento da alternância legal de vagas reservadas (cotas raciais e PcD) motivaram a construção de uma base de auditoria independente.
 
-Havia dúvidas se as notas haviam sido somadas 1:1, como as cotas de Negros (20%) e PcD (5%) influenciaram as posições, e por que candidatos que somavam notas altas não ficaram nas primeiras colocações.
+Este repositório consolida o cruzamento integral dos editais oficiais pré-CFP, os resultados nominais dos exames da AESP (Comunicados 284/2026 e 335/2026) e a lista oficial de convocação para as 562 vagas da T1. A partir desses dados, a solução valida a aderência da regra de ponderação (aproximação empírica de 15:1) e o algoritmo legal de intercalação de cotas, oferecendo ainda aos 1.430 candidatos remanescentes da Turma 2 um simulador preditivo de escolha de vagas.
 
-Como nem a banca examinadora (CEV/UECE) nem a AESP divulgaram uma memória de cálculo oficial, realizamos uma **auditoria forense completa dos dados**, cruzando:
-1. Todas as notas e classificações oficiais do concurso pré-CFP.
-2. Os resultados nominais do Provão 1 (Comunicado 284/2026 - 697 inscritos) e Provão 2 (Comunicado 335/2026 - 52 inscritos).
-3. A lista oficial nominal da Convocação para Escolha de Vagas da COGEP (562 convocados).
+A aplicação web interativa está disponível em [lucas-gno.github.io/provao-t1](https://lucas-gno.github.io/provao-t1/).
 
----
+## Arquitetura e design técnico
 
-## 🔬 Principais Descobertas Forenses ("A Regra")
+A solução opera como uma Single Page Application (SPA) estática de alta performance, construída com React 19, TypeScript e Tailwind CSS, hospedada via CDN no GitHub Pages.
 
-### 1. A Ponderação Empírica 15:1
-A nota final **não foi a soma simples (1:1)**. A administração adotou uma ponderação em que a nota do concurso responde por cerca de **93.75%** e o provão por **6.25%**:
+O pipeline de dados parte da extração e higienização dos atos publicados em Diário Oficial do Estado (DOE) e comunicados da AESP, gerando modelos tabulares indexados em JSON. O motor de domínio client-side executa os algoritmos de ponderação, desempate e intercalação de cotas em milissegundos, com busca tolerante a falhas via Fuse.js.
 
-$$\text{Score Final} = \text{Nota Concurso} + \frac{\text{Nota Provão}}{15.0}$$
+```mermaid
+flowchart LR
+  subgraph sources [Fontes Oficiais]
+    CEV[Classificação Concurso]
+    AESP[Provão AESP T1]
+    COGEP[Convocação Lotação]
+  end
+  subgraph etl [Pipeline & Dados]
+    Python[ETL & Normalização]
+    JSON[Datasets JSON Otimizados]
+  end
+  subgraph engine [Motor de Auditoria & Projeção]
+    Ponderacao[Ponderação Empírica 15:1]
+    Mosaico[Mosaico Legal de Cotas]
+    Simulador[Simulador Preditivo T2]
+  end
+  subgraph app [Aplicação SPA]
+    Lotacao[Auditoria de Lotação]
+    SimuladorUI[Simulador da Fila T2]
+    Funil[Funil & Vagas Regionais]
+    Regras[Memorial da Regra]
+  end
+  CEV --> Python
+  AESP --> Python
+  COGEP --> Python
+  Python --> JSON
+  JSON --> Ponderacao
+  JSON --> Mosaico
+  JSON --> Simulador
+  Ponderacao --> Lotacao
+  Mosaico --> Lotacao
+  Mosaico --> SimuladorUI
+  Simulador --> SimuladorUI
+  JSON --> Funil
+  Ponderacao --> Regras
+```
 
-- **Aderência do Modelo:** **99.64% de precisão** (557 de 559 pares de classificação estritamente consistentes).
-- **Desempate Absoluto:** Para todos os candidatos com a mesma nota no concurso, a nota do provão foi o critério decisivo de desempate em 100% dos casos.
+### Modelagem Analítica
 
-### 2. O Mosaico das Cotas e Alternância Legal
-A lista final não é uma lista corrida única. Ela segue um mosaico estrito de intercalação:
-- **Cota Negro (20%):** Ocupa rigorosamente os slots $5k + 3$ (posições terminadas em **3** e **8**: 3º, 8º, 13º, 18º, 23º, 28º...).
-- **Cota PcD (5%):** Ocupa os slots $20k + 5$ (posições terminadas em **5** a cada ciclo de 20: 5º, 25º, 65º, 85º, 105º...).
-- **Ampla Concorrência:** Ocupa os demais slots livres.
+1. **Pilar da Ponderação Empírica (15:1):**
+   A classificação final oficial não utilizou soma direta (1:1). As análises estatísticas demonstram aderência de **99,64%** (557 de 559 pares estritamente consistentes) à relação empírica onde a nota do concurso responde por ~93,75% e o provão por ~6,25%:
+   $$\text{Score Estimado} = \text{Nota Concurso} + \frac{\text{Nota Provão}}{15.0}$$
+   *Ressalva de integridade técnica:* Como os órgãos oficiais (AESP/COGEP) não publicaram a fórmula administrativa interna (que pode incluir conceitos ou pesos de disciplinas práticas), a equação acima constitui uma aproximação estatística reversa para preencher essa lacuna informativa.
 
-### 3. Compromisso de Honestidade Intelectual ("Sem Mentir")
-Ressaltamos expressamente no aplicativo que essa é uma **fórmula empírica reconstruída por engenharia reversa estatística**. É plausível que a AESP tenha adotado notas complementares internas (ex.: tiro policial, defesa pessoal, conceito de turma) com pesos que resultaram em efeito estatisticamente idêntico a essa ponderação.
+2. **Mosaico das Cotas e Alternância Legal:**
+   A distribuição das vagas obedece à intercalação estrita de ações afirmativas:
+   * **Cota Negro (20%):** Ocupa os slots com terminação em 3 e 8 ($s \pmod 5 \in \{3, 8\}$).
+   * **Cota PcD (5%):** Ocupa os slots $s \pmod{20} = 5$ até a vaga 205, e $(s - 4) \pmod{20} = 0$ a partir da vaga 224.
+   * **Ampla Concorrência:** Ocupa os demais slots livres.
 
----
+3. **Simulador Preditivo da Fila da Turma 2:**
+   O motor isola os 1.430 candidatos regulares da T2 em seus segmentos competitivos, permitindo calibrar o tamanho da turma (500 a 1.000 vagas) e projetar a nota do provão contra a média real histórica da T1 (**91,6 pts**). Variações de nota recalculam o slot de escolha de vagas mantendo estritamente intacta a reserva legal de cotistas.
 
-## 📱 Experiência Multiplataforma Nativa (Mobile & Desktop)
+### Estrutura da solução
 
-Seguindo as diretrizes de design de `@emil-design-eng`, `@apple-design` e `@antigravity-design-expert`:
-- **Versão Mobile (Mobile-First):**
-  - Barra de navegação inferior estilo iOS (`MobileNavigation`) com pílula de seleção elástica (*spring physics*).
-  - Cards táteis otimizados (`MobileCandidateCard`) com badges e deltas de movimento.
-  - Apple Bottom Sheet interativo (`MobileCandidateSheet`) para diagnóstico detalhado do candidato.
-- **Versão Desktop:**
-  - Barra superior flutuante em *glassmorphism* com atalho de teclado global (`/`) para busca.
-  - Tabela dinâmica e ordenável (`DesktopDataGrid`) com visualização de métricas comparativas.
-  - Gaveta lateral dividida (`DesktopSideDrawer`) navegável por teclado (`↑` candidato anterior, `↓` próximo candidato, `Esc` fechar).
+```plaintext
+src/
+├── components/          Componentes de interface (Desktop e Mobile)
+│   ├── desktop/         DataGrid ordenável e SideDrawer com navegação por teclado
+│   ├── mobile/          Navegação por abas com física de molas e BottomSheet
+│   └── ui/              Badges semânticos, botões e elementos de glassmorphism
+├── views/               Módulos e telas de negócio
+│   ├── LotacaoView.tsx  Auditoria nominal dos 562 convocados com filtros e busca
+│   ├── SimuladorView.tsx Fila dinâmica da T2 com sliders e recalibração de slots
+│   ├── FunilView.tsx    Estatísticas dos 840 convocados, 91 evasões e vagas regionais
+│   └── RegraView.tsx    Memorial explicativo dos cálculos e algoritmo de lotação
+├── lib/                 Núcleo de domínio e utilitários
+│   ├── simulator.ts     Engine de simulação de lotação e intercalação de cotas
+│   ├── data.tsx         Context provider e carregamento dos dados JSON
+│   ├── platform.ts      Detecção responsiva de viewport (Mobile / Desktop)
+│   └── search.ts        Indexação e busca tolerante a falhas com Fuse.js
+public/
+├── data/                Datasets normalizados (JSON) da T1 e universo da T2
+└── logo-t1.png          Identidade visual do Mesmo Barco
+.github/workflows/       Automação de CI/CD para deploy no GitHub Pages
+```
 
----
+### Built With
 
-## 🛠️ Funcionalidades
+* [![React][react-shield]][react-url]
+* [![TypeScript][typescript-shield]][typescript-url]
+* [![Vite][vite-shield]][vite-url]
+* [![Tailwind CSS][tailwind-shield]][tailwind-url]
+* [![Python][python-shield]][python-url]
+* [![GitHub Actions][gha-shield]][gha-url]
+* [![GitHub Pages][pages-shield]][pages-url]
 
-1. **Ordem de Lotação Oficial (562 Convocados):**
-   - Busca instantânea e tolerante a falhas (via Fuse.js) por nome ou número de inscrição.
-   - Filtros instantâneos: *Todos*, *Ampla*, *Cota Negro*, *Cota PcD*, *Subiram (+)*, *Desceram (-)*.
-   - Diagnóstico pericial individual para cada um dos 562 convocados.
-2. **Simulador T2:**
-   - Permite que qualquer um dos **1.477 candidatos da Turma 2** pesquise seu nome ou digite sua nota para simular sua posição na escolha de lotação com base na sua nota prevista no provão.
-   - Comparativo com a média da T1 (92.4 pts) e notas de corte.
-3. **Funil e Vagas:**
-   - Mapeamento completo das 4 etapas: 815 matriculados $\to$ 92 evasões (11.29%) $\to$ 697 no Provão 1 $\to$ 567 aprovados $\to$ 562 chamados.
-   - Quadro de distribuição das 562 vagas por delegacias regionais (Sobral, DRCO, DHPP, Maracanaú, Caucaia, etc.).
-4. **A Regra Explicada:**
-   - Explicação transparente e interativa da matemática pericial e do algoritmo de cotas.
-
----
-
-## 🚀 Como Executar Localmente
+## Como começar
 
 ### Pré-requisitos
-- Node.js 18+ (testado em Node 24)
-- npm
+
+* **Node.js 20+**
+* **npm**
 
 ### Instalação
-```bash
-git clone https://github.com/lucas-gno/provao-t1.git
-cd provao-t1
-npm install
-```
 
-### Desenvolvimento
-```bash
-npm run dev
-```
+1. Clone o repositório:
+   ```sh
+   git clone https://github.com/lucas-gno/provao-t1.git
+   cd provao-t1
+   ```
 
-### Build de Produção
-```bash
-npm run build
-npm run preview
-```
+2. Instale as dependências:
+   ```sh
+   npm install
+   ```
 
----
+3. Inicie o servidor de desenvolvimento:
+   ```sh
+   npm run dev
+   ```
 
-## ⚓ Mesmo Barco
-Desenvolvido por **Lucas Galdino** para a família **Mesmo Barco** (T1 & T2).
-*Nenhum de nós fica para trás.*
+4. Para gerar o build de produção:
+   ```sh
+   npm run build
+   npm run preview
+   ```
+
+## Roadmap
+
+- [x] Extração e conciliação dos 840 convocados efetivos, 91 evasões e 749 inscritos nos provões
+- [x] Modelagem do algoritmo de mosaico de cotas (Ampla, Negro e PcD)
+- [x] Auditoria forense dos 562 convocados com diagnóstico de oscilação individual
+- [x] Simulador preditivo da Turma 2 com benchmark calibrado na média real da T1 (91.6 pts)
+- [x] Renderização adaptativa especializada para Mobile (Bottom Sheet) e Desktop (Data Grid + Drawer)
+- [x] Pipeline de CI/CD automatizado via GitHub Actions e GitHub Pages
+
+## Contato
+
+Lucas Silva - [LinkedIn](https://www.linkedin.com/in/-lucassva/) - lucas.sva@outlook.com
+
+<p align="right">(<a href="#top">voltar ao topo</a>)</p>
+
+[react-shield]: https://img.shields.io/badge/React%2019-20232A?style=for-the-badge&logo=react&logoColor=61DAFB
+[typescript-shield]: https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white
+[vite-shield]: https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white
+[tailwind-shield]: https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white
+[python-shield]: https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white
+[gha-shield]: https://img.shields.io/badge/GitHub%20Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white
+[pages-shield]: https://img.shields.io/badge/GitHub%20Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white
+
+[react-url]: https://react.dev/
+[typescript-url]: https://www.typescriptlang.org/
+[vite-url]: https://vitejs.dev/
+[tailwind-url]: https://tailwindcss.com/
+[python-url]: https://www.python.org/
+[gha-url]: https://github.com/features/actions
+[pages-url]: https://pages.github.com/
