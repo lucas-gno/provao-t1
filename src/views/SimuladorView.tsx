@@ -253,21 +253,29 @@ export function SimuladorView() {
             </div>
 
             {/* Calling Requirement */}
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-sea shrink-0" />
-                <span>
-                  Pra você entrar na T2: <strong>Turma de pelo menos {selectedCandidate.min_vagas_t2} vagas</strong>.
-                </span>
+            <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1.5">
+              <div className="flex items-center justify-between gap-3">
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-sea shrink-0" />
+                  <span>
+                    Pra você entrar na T2: <strong>Turma de pelo menos {selectedCandidate.min_vagas_t2} vagas</strong>.
+                  </span>
+                </div>
+                {simulation.isCalled && (
+                  <button
+                    onClick={handleScrollToTarget}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-sea hover:underline shrink-0 cursor-pointer"
+                  >
+                    <span>Ver minha vaga</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
               </div>
-              {simulation.isCalled && (
-                <button
-                  onClick={handleScrollToTarget}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-sea hover:underline shrink-0 cursor-pointer"
-                >
-                  <span>Ver minha vaga</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
+
+              {selectedCandidate.from_vacant_quota && (
+                <p className="text-[11px] text-slate-500 bg-white/90 p-2.5 rounded-lg border border-slate-200/80 leading-relaxed">
+                  <strong className="text-sea">Entraria pela ampla por falta de {selectedCandidate.from_vacant_quota === 'Negro' ? 'PPP' : 'PcD'}:</strong> a lista de {selectedCandidate.from_vacant_quota === 'Negro' ? 'PPP' : 'PcD'} esgotou e a vaga remanescente reverteu para você na ordem geral (Edital nº 1 OIPCE item 5.1.6.9 / 5.2.6.1).
+                </p>
               )}
             </div>
           </div>

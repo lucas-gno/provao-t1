@@ -59,4 +59,6 @@ export interface T2Candidate {
   negro_pos: number | null
   pcd_pos: number | null
   min_vagas_t2: number | null
+  entry_list?: 'Ampla' | 'Negro' | 'PcD' | null
+  from_vacant_quota?: 'PcD' | 'Negro' | null
 }
